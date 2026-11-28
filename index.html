@@ -43,6 +43,10 @@ input.bad,select.bad{border-color:var(--err)}
 .thumb button{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1}
 .photo-prev{width:150px;height:190px;margin:10px auto 0;border-radius:14px;overflow:hidden;border:1.5px solid var(--bd);background:#fff}
 .photo-prev img{width:100%;height:100%;object-fit:cover}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+.mbox{background:#fff;border-radius:18px;padding:16px;max-width:380px;width:100%;text-align:center}
+#crop-cv{width:100%;max-width:300px;aspect-ratio:3/4;border-radius:10px;border:1.5px solid var(--bd);touch-action:none;background:#fff;cursor:grab}
+.row.tight{gap:6px}.row.tight .btn{padding:10px 8px;font-size:14px}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f3;font-size:15px}
 .kv span:first-child{color:var(--mu);white-space:nowrap}
 .kv span:last-child{font-weight:600;text-align:left;overflow-wrap:anywhere}
@@ -110,6 +114,12 @@ input.bad,select.bad{border-color:var(--err)}
     <input type="file" id="photo-in-cam" accept="image/*" capture="user" class="hidden">
     <input type="file" id="photo-in-gal" accept="image/*" class="hidden">
     <div id="photo-prev" class="photo-prev hidden"><img id="photo-img" alt=""></div>
+    <div id="photo-tools" class="row tight hidden" style="margin-top:10px">
+      <button class="btn sec" id="ph-recrop" type="button">قص وتعديل</button>
+      <button class="btn sec" id="ph-bg" type="button">إزالة الخلفية (بيضاء)</button>
+      <button class="btn sec hidden" id="ph-orig" type="button">استخدام الأصلية</button>
+    </div>
+    <div id="ph-msg" class="msg hidden"></div>
     <div id="e2" class="msg err hidden"></div>
     <div class="row"><button class="btn sec" id="b2">السابق</button><button class="btn" id="n2">التالي</button></div>
   </div>
@@ -165,6 +175,24 @@ input.bad,select.bad{border-color:var(--err)}
 
 </div>
 
+<div id="crop" class="modal hidden">
+  <div class="mbox">
+    <h2>اضبط الصورة</h2>
+    <p class="muted">اسحب الصورة لتحريكها، وكبّرها بالشريط أو بإصبعين، وخلّ الوجه داخل الإطار المنقط.</p>
+    <canvas id="crop-cv" width="300" height="400"></canvas>
+    <label>تكبير / تصغير</label>
+    <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1">
+    <div class="row tight" style="margin-top:8px">
+      <button class="btn sec" id="crop-rl" type="button">⟲ تدوير</button>
+      <button class="btn sec" id="crop-rr" type="button">تدوير ⟳</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="crop-ok" type="button" style="margin-top:0">اعتماد الصورة</button>
+      <button class="btn sec" id="crop-cancel" type="button" style="margin-top:0">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 const API = "https://ppcglbgcaqgjmapyyxae.supabase.co/functions/v1/smooth-action";
@@ -176,7 +204,7 @@ const STATUS_AR = {
   READY_TO_PRINT:"جاهز للطباعة", PRINTED:"تمت الطباعة", DELIVERED:"تم تسليم الباج",
   EXPIRED:"منتهي الصلاحية", REVOKED:"ملغى"
 };
-const st = { step:1, depts:[], photo:null, forms:[], key:null, sending:false };
+const st = { step:1, depts:[], photo:null, photoProc:null, photoCanvas:null, useProc:false, forms:[], key:null, sending:false };
 let editCtx = null;   // { no, id } while fixing a returned request
 
 const toEn = (s) => String(s||"").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
@@ -285,15 +313,132 @@ function compress(file, max, q){
     img.src = url;
   });
 }
-async function setPhoto(file){
+/* ---------- قص الصورة وإزالة الخلفية ---------- */
+const CW = 300, CH = 400, OUT = 2;   // قياس لوحة القص، ومضاعف جودة التصدير (600×800)
+const SEG_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/";
+const cr = { src:null, ox:0, oy:0, zoom:1, pts:new Map(), pinch:0 };
+function readImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("bad")); };
+    im.src = url;
+  });
+}
+function toCanvas(im, max){
+  const r = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+  c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c;
+}
+function layout(w, hh){
+  const base = Math.max(w / cr.src.width, hh / cr.src.height), s = base * cr.zoom, k = w / CW;
+  const dw = cr.src.width * s, dh = cr.src.height * s, mx = Math.max(0, (dw - w) / 2), my = Math.max(0, (dh - hh) / 2);
+  const ox = Math.max(-mx, Math.min(mx, cr.ox * k)), oy = Math.max(-my, Math.min(my, cr.oy * k));
+  return { x:(w - dw) / 2 + ox, y:(hh - dh) / 2 + oy, w:dw, h:dh, ox:ox / k, oy:oy / k };
+}
+function drawCrop(){
+  const L = layout(CW, CH); cr.ox = L.ox; cr.oy = L.oy;
+  const x = $("crop-cv").getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, CW, CH); x.drawImage(cr.src, L.x, L.y, L.w, L.h);
+  x.strokeStyle = "rgba(255,255,255,.95)"; x.lineWidth = 2; x.setLineDash([7, 5]);
+  x.beginPath(); x.ellipse(CW / 2, CH * 0.42, CW * 0.30, CH * 0.28, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+}
+async function openCrop(file){
   if(!file) return;
   try{
-    const b = await compress(file, 1200, 0.88);
-    if(st.photo) URL.revokeObjectURL(st.photo.url);
-    st.photo = { blob:b, url:URL.createObjectURL(b) };
-    $("photo-img").src = st.photo.url; show("photo-prev", true); err("e2");
-  }catch(e){ err("e2","تعذر قراءة الصورة. جرّب صورة أخرى بصيغة JPG أو PNG."); }
+    cr.src = toCanvas(await readImage(file), 1600); cr.zoom = 1; cr.ox = 0; cr.oy = 0; $("crop-zoom").value = 1;
+    show("crop", true); drawCrop(); err("e2");
+  }catch(e){ err("e2", "تعذر قراءة الصورة. جرّب صورة أخرى بصيغة JPG أو PNG."); }
 }
+function rotateSrc(cw){
+  const s = cr.src, c = document.createElement("canvas"); c.width = s.height; c.height = s.width;
+  const x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); x.rotate((cw ? 1 : -1) * Math.PI / 2); x.drawImage(s, -s.width / 2, -s.height / 2);
+  cr.src = c; cr.ox = 0; cr.oy = 0; drawCrop();
+}
+function pinchDist(){ const p = [...cr.pts.values()]; return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+(function bindCrop(){
+  const cv = $("crop-cv");
+  cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); cr.pts.set(e.pointerId, { x:e.clientX, y:e.clientY }); if(cr.pts.size === 2) cr.pinch = pinchDist(); });
+  cv.addEventListener("pointermove", (e) => {
+    const p = cr.pts.get(e.pointerId); if(!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; cr.pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if(cr.pts.size === 1){ const r = cv.getBoundingClientRect(); cr.ox += dx * (CW / r.width); cr.oy += dy * (CH / r.height); }
+    else if(cr.pts.size === 2){ const d = pinchDist(); if(cr.pinch){ cr.zoom = Math.max(1, Math.min(4, cr.zoom * d / cr.pinch)); $("crop-zoom").value = cr.zoom; } cr.pinch = d; }
+    drawCrop();
+  });
+  ["pointerup", "pointercancel"].forEach(ev => cv.addEventListener(ev, (e) => { cr.pts.delete(e.pointerId); cr.pinch = 0; }));
+  $("crop-zoom").oninput = () => { cr.zoom = parseFloat($("crop-zoom").value) || 1; drawCrop(); };
+  $("crop-rl").onclick = () => rotateSrc(false); $("crop-rr").onclick = () => rotateSrc(true);
+  $("crop-cancel").onclick = () => show("crop", false);
+  $("crop-ok").onclick = () => {
+    const c = document.createElement("canvas"); c.width = CW * OUT; c.height = CH * OUT;
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    const L = layout(c.width, c.height); x.drawImage(cr.src, L.x, L.y, L.w, L.h);
+    c.toBlob((b) => {
+      if(!b){ err("e2", "تعذر حفظ الصورة. أعد المحاولة."); return; }
+      if(st.photo) URL.revokeObjectURL(st.photo.url);
+      if(st.photoProc){ URL.revokeObjectURL(st.photoProc.url); }
+      st.photo = { blob:b, url:URL.createObjectURL(b) }; st.photoCanvas = c; st.photoProc = null; st.useProc = false;
+      show("crop", false); err("e2"); updatePhoto();
+    }, "image/jpeg", 0.92);
+  };
+})();
+function updatePhoto(){
+  const useP = st.photoProc && st.useProc;
+  $("photo-img").src = useP ? st.photoProc.url : st.photo.url;
+  show("photo-prev", true); show("photo-tools", true);
+  $("ph-bg").textContent = st.photoProc ? "إعادة معالجة الخلفية" : "إزالة الخلفية (بيضاء)";
+  show("ph-orig", !!st.photoProc); $("ph-orig").textContent = st.useProc ? "استخدام الأصلية" : "استخدام المعالَجة";
+}
+/* إزالة الخلفية: نموذج تجزئة صغير يعمل داخل المتصفح، ولا تغيير على ملامح الوجه (الخلفية فقط تصبح بيضاء) */
+let segPromise = null;
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.crossOrigin = "anonymous"; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.append(s); }); }
+function getSeg(){
+  if(segPromise) return segPromise;
+  segPromise = (async () => {
+    await loadScript(SEG_BASE + "selfie_segmentation.js");
+    const s = new window.SelfieSegmentation({ locateFile:(f) => SEG_BASE + f });
+    s.setOptions({ modelSelection:0 }); await s.initialize(); return s;
+  })().catch((e) => { segPromise = null; throw e; });
+  return segPromise;
+}
+const smooth = (a) => { let t = (a - 0.35) / 0.30; t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+async function removeBg(){
+  const msg = $("ph-msg"), btn = $("ph-bg"); msg.className = "msg"; msg.classList.remove("hidden"); msg.textContent = "جاري إزالة الخلفية... قد يستغرق دقيقة في أول مرة.";
+  btn.disabled = true;
+  try{
+    const seg = await getSeg(), src = st.photoCanvas, w = src.width, hh = src.height;
+    const res = await new Promise((resolve, reject) => {
+      const to = setTimeout(() => reject(new Error("timeout")), 40000);
+      seg.onResults((r) => { clearTimeout(to); resolve(r); });
+      seg.send({ image:src }).catch((e) => { clearTimeout(to); reject(e); });
+    });
+    const mc = document.createElement("canvas"); mc.width = w; mc.height = hh; const mx = mc.getContext("2d"); mx.drawImage(res.segmentationMask, 0, 0, w, hh);
+    const md = mx.getImageData(0, 0, w, hh).data;
+    const oc = document.createElement("canvas"); oc.width = w; oc.height = hh; const ox = oc.getContext("2d"); ox.drawImage(src, 0, 0);
+    const id = ox.getImageData(0, 0, w, hh), px = id.data;
+    let minA = 255; for(let i = 3; i < md.length; i += 4 * 997) if(md[i] < minA) minA = md[i];
+    const useRed = minA > 240;              // بعض المتصفحات تضع الاحتمال بالقناة الحمراء بدل الشفافية
+    let person = 0;
+    for(let i = 0; i < md.length; i += 4){
+      const a = smooth((useRed ? md[i] : md[i + 3]) / 255); if(a > 0.5) person++;
+      px[i] = px[i] * a + 255 * (1 - a); px[i + 1] = px[i + 1] * a + 255 * (1 - a); px[i + 2] = px[i + 2] * a + 255 * (1 - a);
+    }
+    if(person / (w * hh) < 0.06) throw new Error("noperson");
+    ox.putImageData(id, 0, 0);
+    const blob = await new Promise((r) => oc.toBlob(r, "image/jpeg", 0.92));
+    if(!blob) throw new Error("blob");
+    if(st.photoProc) URL.revokeObjectURL(st.photoProc.url);
+    st.photoProc = { blob, url:URL.createObjectURL(blob) }; st.useProc = true; updatePhoto();
+    msg.className = "msg ok"; msg.textContent = "تمت إزالة الخلفية. إذا لم تعجبك النتيجة اضغط «إعادة معالجة الخلفية» أو «استخدام الأصلية».";
+  }catch(e){
+    msg.className = "msg err";
+    msg.textContent = e.message === "noperson" ? "لم يتم اكتشاف شخص بوضوح في الصورة. اجعل وجهك وكتفيك ظاهرين وأعد المحاولة، أو استخدم الصورة كما هي."
+      : "تعذرت إزالة الخلفية (تحقق من الإنترنت). يمكنك إعادة المحاولة أو استخدام الصورة كما هي.";
+  }
+  btn.disabled = false;
+}
+$("ph-recrop").onclick = () => { if(!st.photoCanvas) return; cr.src = st.photoCanvas; cr.zoom = 1; cr.ox = 0; cr.oy = 0; $("crop-zoom").value = 1; show("crop", true); drawCrop(); };
+$("ph-bg").onclick = removeBg;
+$("ph-orig").onclick = () => { st.useProc = !st.useProc; updatePhoto(); };
 async function addForms(files){
   for(const f of Array.from(files||[])){
     if(st.forms.length >= 5){ err("e3","الحد الأقصى 5 صفحات."); break; }
@@ -329,7 +474,7 @@ function renderReview(){
     d.append(a,b); box.append(d);
   });
   const t = document.createElement("div"); t.className = "thumbs";
-  [st.photo].concat(st.forms).forEach(f => {
+  [(st.photoProc && st.useProc) ? st.photoProc : st.photo].concat(st.forms).forEach(f => {
     if(!f) return; const d = document.createElement("div"); d.className = "thumb";
     const im = document.createElement("img"); im.src = f.url; d.append(im); t.append(d);
   });
@@ -352,6 +497,7 @@ async function submit(){
   fd.append("job_number", val("job_number")); fd.append("phone", val("phone").replace(/[\s-]/g,""));
   fd.append("email", val("email"));
   if(st.photo) fd.append("photo", st.photo.blob, "photo.jpg");
+  if(st.photo && st.photoProc && st.useProc) fd.append("photo_processed", st.photoProc.blob, "photo_processed.jpg");
   st.forms.forEach((f,i) => fd.append("form", f.blob, "form"+(i+1)+".jpg"));
   if(editCtx){ fd.append("mode", "resubmit"); fd.append("request_no", editCtx.no); fd.append("id", editCtx.id); }
   const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 90000);
@@ -401,7 +547,8 @@ async function checkStatus(){
 function clearForm(){
   TEXT_FIELDS.forEach(f => { $(f).value = ""; });
   $("dept").value = ""; onDept();
-  if(st.photo){ URL.revokeObjectURL(st.photo.url); st.photo = null; } show("photo-prev", false);
+  if(st.photo){ URL.revokeObjectURL(st.photo.url); st.photo = null; } if(st.photoProc){ URL.revokeObjectURL(st.photoProc.url); st.photoProc = null; }
+  st.photoCanvas = null; st.useProc = false; show("photo-prev", false); show("photo-tools", false); show("ph-msg", false);
   st.forms.forEach(f => URL.revokeObjectURL(f.url)); st.forms = []; renderForms();
   show("edit-banner", false); show("photo-hint", false); show("form-hint", false);
 }
@@ -453,7 +600,7 @@ $("b4").onclick = () => goStep(3);
 $("submit").onclick = submit;
 $("photo-cam").onclick = () => $("photo-in-cam").click();
 $("photo-gal").onclick = () => $("photo-in-gal").click();
-["photo-in-cam","photo-in-gal"].forEach(i => $(i).onchange = (e) => { setPhoto(e.target.files[0]); e.target.value = ""; });
+["photo-in-cam","photo-in-gal"].forEach(i => $(i).onchange = (e) => { openCrop(e.target.files[0]); e.target.value = ""; });
 $("form-cam").onclick = () => $("form-in-cam").click();
 $("form-gal").onclick = () => $("form-in-gal").click();
 ["form-in-cam","form-in-gal"].forEach(i => $(i).onchange = (e) => { addForms(e.target.files); e.target.value = ""; });

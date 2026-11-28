@@ -298,7 +298,7 @@ async function openRequest(id){
   const back = h("button", { class:"btn sec", text:"← رجوع للقائمة" });
   back.onclick = () => { m.replaceChildren(); renderReqs(m); };
   const kv = (k, v) => h("div", { class:"kv" }, h("span", { text:k }), h("span", { text: v || "—" }));
-  const photo = d.documents.filter(x => x.kind === "PHOTO_ORIGINAL");
+  const photo = d.documents.filter(x => x.kind === "PHOTO_ORIGINAL" || x.kind === "PHOTO_PROCESSED");
   const forms = d.documents.filter(x => x.kind === "PAPER_FORM");
   const thumb = (x, label) => h("div", { class:"thumb", title:label, onclick:() => x.url && openViewer(x.url) }, x.url ? h("img", { src:x.url, alt:label }) : "—");
   const info = h("div", { class:"card" },
@@ -310,7 +310,7 @@ async function openRequest(id){
     kv("تاريخ التسجيل", fmt(r.submitted_at)),
     r.return_reason ? kv("سبب الإرجاع/الرفض", r.return_reason) : null,
     d.badge ? [kv("رقم الباج", d.badge.serial_no), kv("تاريخ الإصدار", day(d.badge.issued_at)), kv("ينتهي في", day(d.badge.valid_to))] : null);
-  const docs = h("div", { class:"card" }, h("h3", { text:"الصورة الشخصية" }), h("div", { class:"thumbs" }, photo.map(x => thumb(x, "الصورة الشخصية"))),
+  const docs = h("div", { class:"card" }, h("h3", { text:"الصورة الشخصية" }), h("div", { class:"thumbs" }, photo.map(x => thumb(x, x.kind === "PHOTO_PROCESSED" ? "الصورة بعد إزالة الخلفية" : "الصورة الأصلية"))),
     h("h3", { text:"الاستمارة الورقية (اضغط للتكبير)" }), h("div", { class:"thumbs" }, forms.map(x => thumb(x, "صفحة "+x.page_no))));
   m.replaceChildren(back, h("div", { style:"height:10px" }), info, docs);
 
