@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){document.documentElement.style.display="none";}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>حسابي – منظومة الباجات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>window.qrcode||document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>')</script>
+<style>
+:root{--p:#0b6e8a;--pd:#084f63;--bg:#f3f6f8;--tx:#17262e;--mu:#62757f;--bd:#d5dfe4;--err:#c0392b;--ok:#1e8449}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;font-size:16px}
+.hdr{background:var(--pd);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hdr a{background:rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 12px;text-decoration:none}
+.wrap{max-width:520px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 12px rgba(11,60,80,.08);margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}
+.muted{color:var(--mu);font-size:14px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
+input{width:100%;padding:11px;border:1.5px solid var(--bd);border-radius:10px;font:inherit;font-size:16px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--p);color:#fff;width:100%;margin-top:12px}
+.btn.red{background:var(--err)}.btn:disabled{opacity:.55}
+.ltr{direction:ltr;text-align:left}
+.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.msg.ok{background:#e8f6ee;color:var(--ok)}.msg.err{background:#fdecea;color:var(--err)}
+.chip{display:inline-block;border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700}
+.chip.on{background:#e8f6ee;color:var(--ok)}.chip.off{background:#fdf2dc;color:#b9770e}
+canvas{display:block;margin:10px auto;border:1px solid var(--bd);border-radius:8px;width:200px;height:200px}
+.secret{font-family:monospace;direction:ltr;text-align:center;font-size:17px;letter-spacing:1px;background:#f3f6f8;border-radius:8px;padding:8px;word-break:break-all}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="hdr"><b>حسابي</b><a id="back" href="admin.html">← رجوع</a></div>
+<div class="wrap" id="app"><p class="muted">جاري التحميل...</p></div>
+<script>
+"use strict";
+const API = "https://ppcglbgcaqgjmapyyxae.supabase.co/functions/v1/quick-responder";
+const SESS = sessionStorage.getItem("sess") || "";
+if(!SESS) location.replace("admin.html");
+const app = document.getElementById("app");
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  if(props) for(const k in props){
+    const v = props[k];
+    if(k === "class") e.className = v;
+    else if(k.slice(0,2) === "on") e[k] = v;
+    else if(k === "text") e.textContent = v;
+    else if(v !== false && v != null) e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if(c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+async function api(action, params){
+  let r;
+  try{ r = await fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", "x-session":SESS }, body:JSON.stringify(Object.assign({ action }, params || {})) }); }
+  catch(e){ throw new Error("تعذر الاتصال بالخادم. تحقق من الإنترنت."); }
+  const j = await r.json().catch(() => ({}));
+  if(r.status === 401){ sessionStorage.removeItem("sess"); location.replace("admin.html"); throw new Error(j.error || "انتهت الجلسة"); }
+  if(!r.ok) throw new Error(j.error || "حدث خطأ");
+  return j;
+}
+function say(box, text, ok){ box.className = "msg " + (ok ? "ok" : "err"); box.textContent = text; }
+
+function passwordCard(){
+  const o = h("input", { type:"password", class:"ltr", autocomplete:"current-password" });
+  const n = h("input", { type:"password", class:"ltr", autocomplete:"new-password" });
+  const c = h("input", { type:"password", class:"ltr", autocomplete:"new-password" });
+  const out = h("div", { class:"hidden" });
+  const btn = h("button", { class:"btn", text:"تغيير كلمة المرور" });
+  btn.onclick = async () => {
+    if(n.value !== c.value){ say(out, "كلمتا المرور الجديدتان غير متطابقتين", false); return; }
+    btn.disabled = true;
+    try{ await api("account.change_password", { old_password:o.value, new_password:n.value }); say(out, "تم تغيير كلمة المرور. تم تسجيل خروجك من الأجهزة الأخرى.", true); o.value = n.value = c.value = ""; }
+    catch(e){ say(out, e.message, false); }
+    btn.disabled = false;
+  };
+  return h("div", { class:"card" }, h("h2", { text:"تغيير كلمة المرور" }),
+    h("p", { class:"muted", text:"10 أحرف على الأقل، حروف إنجليزية وأرقام." }),
+    h("label", { text:"كلمة المرور الحالية" }), o, h("label", { text:"كلمة المرور الجديدة" }), n, h("label", { text:"تأكيد كلمة المرور الجديدة" }), c, btn, out);
+}
+
+function totpCard(me){
+  const card = h("div", { class:"card" });
+  const out = h("div", { class:"hidden" });
+  card.append(h("h2", { text:"التحقق بخطوتين (2FA)" }),
+    h("div", null, h("span", { class:"chip " + (me.totp_enabled ? "on" : "off"), text: me.totp_enabled ? "مفعّل" : "غير مفعّل" })),
+    h("p", { class:"muted", text:"يضيف رمزاً من 6 أرقام يتغير كل 30 ثانية من تطبيق على هاتفك (مثل Google Authenticator أو Microsoft Authenticator)، فلا يكفي معرفة كلمة المرور للدخول. يُنصح به لمدير النظام والمدير." }));
+  if(me.totp_enabled){
+    const pw = h("input", { type:"password", class:"ltr", autocomplete:"current-password" });
+    const code = h("input", { class:"ltr", inputmode:"numeric", maxlength:"6", autocomplete:"one-time-code" });
+    const btn = h("button", { class:"btn red", text:"إيقاف التحقق بخطوتين" });
+    btn.onclick = async () => {
+      if(!confirm("إيقاف التحقق بخطوتين؟ سيقل أمان حسابك.")) return;
+      btn.disabled = true;
+      try{ await api("account.totp_disable", { password:pw.value, code:code.value }); location.reload(); }
+      catch(e){ say(out, e.message, false); btn.disabled = false; }
+    };
+    card.append(h("label", { text:"كلمة المرور" }), pw, h("label", { text:"رمز التحقق الحالي" }), code, btn, out);
+  }else{
+    const area = h("div"), start = h("button", { class:"btn", text:"تفعيل التحقق بخطوتين" });
+    start.onclick = async () => {
+      start.disabled = true;
+      try{
+        const j = await api("account.totp_begin"); start.classList.add("hidden");
+        const cv = h("canvas", { width:"200", height:"200" });
+        try{
+          const q = window.qrcode(0, "M"); q.addData(j.uri); q.make(); const n = q.getModuleCount(), cell = Math.floor(200 / (n + 2)), size = cell * (n + 2);
+          cv.width = cv.height = size; const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, size, size); x.fillStyle = "#000";
+          for(let r = 0; r < n; r++) for(let k = 0; k < n; k++) if(q.isDark(r, k)) x.fillRect((k + 1) * cell, (r + 1) * cell, cell, cell);
+        }catch(e){}
+        const code = h("input", { class:"ltr", inputmode:"numeric", maxlength:"6", autocomplete:"one-time-code", placeholder:"000000" });
+        const ok = h("button", { class:"btn", text:"تأكيد وتفعيل" });
+        ok.onclick = async () => {
+          ok.disabled = true;
+          try{ await api("account.totp_confirm", { code:code.value }); location.reload(); }
+          catch(e){ say(out, e.message, false); ok.disabled = false; }
+        };
+        area.append(h("p", { text:"1) افتح تطبيق المصادقة واختر «إضافة حساب» ثم امسح الرمز، أو أدخل المفتاح يدوياً:" }), cv,
+          h("div", { class:"secret", text:j.secret }), h("p", { style:"margin-top:10px", text:"2) اكتب الرمز الظاهر بالتطبيق لتأكيد التفعيل:" }), code, ok);
+      }catch(e){ say(out, e.message, false); start.disabled = false; }
+    };
+    card.append(start, area, out);
+  }
+  return card;
+}
+
+(async function boot(){
+  try{
+    const me = (await api("me")).user;
+    if(me.role === "PRINTER") document.getElementById("back").href = "print.html";
+    app.replaceChildren(h("div", { class:"card" }, h("b", { text:me.full_name }), h("div", { class:"muted", text:"اسم المستخدم: " + me.username })), passwordCard(), totpCard(me));
+  }catch(e){ app.replaceChildren(h("div", { class:"card", text:e.message })); }
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){document.documentElement.style.display="none";}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منظومة إصدار الباجات التعريفية – مستشفى الإمام الحسن المجتبى (ع)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,6 +81,7 @@ input.bad,select.bad{border-color:var(--err)}
 
   <div id="edit-banner" class="msg err hidden" style="margin:0 0 12px"></div>
   <div class="card" id="s1">
+    <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
     <h2>المعلومات الشخصية</h2>
     <label>الاسم الكامل بالعربية <span class="req">*</span></label>
     <input id="name_ar" autocomplete="off">
@@ -491,6 +495,7 @@ async function submit(){
   if(!st.key) st.key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(16).slice(2)+"xxxxxxxx");
   const fd = new FormData();
   fd.append("idempotency_key", st.key);
+  fd.append("website", $("website").value);
   fd.append("name_ar", val("name_ar")); fd.append("name_en", val("name_en"));
   fd.append("job_title_ar", val("job_title_ar")); fd.append("job_title_en", val("job_title_en"));
   fd.append("department_id", deptId());

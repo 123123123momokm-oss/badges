@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){document.documentElement.style.display="none";}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة الإدارة – منظومة الباجات</title>
@@ -13,6 +16,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>window.qrcode||document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>')</script>
 <script src="render.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>window.XLSX||document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')</script>
 <style>
 :root{--p:#0b6e8a;--pd:#084f63;--bg:#f3f6f8;--card:#fff;--tx:#17262e;--mu:#62757f;--bd:#d5dfe4;--err:#c0392b;--ok:#1e8449;--warn:#b9770e}
 *{box-sizing:border-box}
@@ -75,6 +80,11 @@ textarea{min-height:80px}
 .tl div{margin:6px 0;font-size:14px}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
 .ck{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid #edf1f3;text-align:right}
+th{background:#e4eef2;color:var(--pd);white-space:nowrap}
+.tw{overflow-x:auto}
+@media print{.hdr,.tabs,.noprint,.toast,.btn{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.wrap{max-width:none}}
 .pv{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .pv .side{direction:ltr;box-shadow:0 2px 10px rgba(0,0,0,.3);line-height:0}
 </style>
@@ -151,7 +161,9 @@ async function renderLogin(){
   const err = h("div", { class:"muted", style:"color:var(--err);margin-top:8px" });
   const u = h("input", { class:"ltr", autocomplete:"username", autocapitalize:"none" });
   const p = h("input", { class:"ltr", type:"password", autocomplete: needs ? "new-password" : "current-password" });
-  const fields = [h("label", { text:"اسم المستخدم" }), u, h("label", { text:"كلمة المرور" }), p];
+  const codeI = h("input", { class:"ltr", inputmode:"numeric", maxlength:"6", autocomplete:"one-time-code", placeholder:"000000" });
+  const codeWrap = h("div", { class:"hidden" }, h("label", { text:"رمز التحقق بخطوتين (من تطبيق المصادقة)" }), codeI);
+  const fields = [h("label", { text:"اسم المستخدم" }), u, h("label", { text:"كلمة المرور" }), p, codeWrap];
   let code, fn;
   if(needs){
     fn = h("input", { autocomplete:"name" });
@@ -166,11 +178,12 @@ async function renderLogin(){
         await api("setup", { code:code.value.trim(), username:u.value, full_name:fn.value, password:p.value });
         toast("تم إنشاء الحساب. سجّل الدخول الآن."); renderLogin(); return;
       }
-      const j = await api("login", { username:u.value, password:p.value });
+      const j = await api("login", { username:u.value, password:p.value, code:codeI.value });
+      if(j.need_totp){ codeWrap.classList.remove("hidden"); codeI.focus(); err.textContent = "أدخل رمز التحقق من تطبيق المصادقة ثم اضغط تسجيل الدخول."; btn.disabled = false; return; }
       SESS = j.token; sessionStorage.setItem("sess", SESS); ME = j.user; renderShell();
     }catch(e){ err.textContent = e.message; btn.disabled = false; }
   };
-  p.addEventListener("keydown", (e) => { if(e.key === "Enter") btn.click(); });
+  [p, codeI].forEach(x => x.addEventListener("keydown", (e) => { if(e.key === "Enter") btn.click(); }));
   app.replaceChildren(h("div", { class:"wrap" }, h("div", { class:"card login" },
     h("h2", { text: needs ? "إعداد النظام لأول مرة" : "دخول الإدارة" }),
     h("div", { class:"muted", text:"مستشفى الإمام الحسن المجتبى (ع) – منظومة الباجات" }), fields, err, btn)));
@@ -182,6 +195,7 @@ function tabsFor(){
   if(["SUPER_ADMIN","ASSISTANT_ADMIN","APPROVER","VERIFIER"].includes(r)){
     t.push(["dash","لوحة المعلومات"], ["reqs", r === "VERIFIER" ? "التدقيق" : (r === "APPROVER" ? "الموافقة" : "الطلبات")]);
   }
+  if(["SUPER_ADMIN","ASSISTANT_ADMIN","APPROVER"].includes(r)) t.push(["reports","التقارير"]);
   if(["SUPER_ADMIN","ASSISTANT_ADMIN"].includes(r)) t.push(["studio","استوديو التصميم"], ["users","الحسابات"]);
   if(r === "PRINTER") t.push(["print","الطباعة"]);
   return t;
@@ -199,8 +213,9 @@ async function renderShell(){
   });
   const out = h("button", { text:"خروج" });
   out.onclick = async () => { try{ await api("logout"); }catch(e){} localOut(); };
+  const acct = h("button", { text:"حسابي", onclick:() => { location.href = "account.html"; } });
   app.replaceChildren(
-    h("div", { class:"hdr" }, h("div", null, ME.full_name, h("small", { text:ROLE_AR[ME.role] })), out),
+    h("div", { class:"hdr" }, h("div", null, ME.full_name, h("small", { text:ROLE_AR[ME.role] })), h("div", { style:"display:flex;gap:6px" }, acct, out)),
     bar, main);
   openTab();
 }
@@ -209,6 +224,7 @@ function openTab(){
   m.replaceChildren();
   if(TAB === "dash") renderDash(m);
   else if(TAB === "reqs") renderReqs(m);
+  else if(TAB === "reports") renderReports(m);
   else if(TAB === "users") renderUsers(m);
   else m.append(h("div", { class:"card" }, h("h2", { text:"لوحة الطباعة" }), h("p", { class:"muted", text:"ستتوفر في مرحلة الطباعة القادمة." })));
 }
@@ -258,7 +274,9 @@ function renderReqs(m){
   const so = h("select", null, h("option", { value:"new", text:"الأحدث أولاً" }), h("option", { value:"old", text:"الأقدم أولاً" }));
   so.value = F.sort; so.onchange = () => { F.sort = so.value; F.offset = 0; load(); };
   const list = h("div"), pager = h("div", { class:"pager" });
-  m.append(h("div", { class:"card" }, q, h("div", { class:"row", style:"margin-top:8px" }, st, dp, so)), list, pager);
+  m.append(h("div", { class:"card" }, q, h("div", { class:"row", style:"margin-top:8px" }, st, dp, so),
+    h("button", { class:"btn sec sm noprint", style:"margin-top:8px", text:"تصدير Excel (حسب الفلاتر الحالية)",
+      onclick:() => exportRequests({ q:F.q, status:F.status, department_id:F.department_id, sort:F.sort }).catch(e => toast(e.message, true)) })), list, pager);
 
   async function load(){
     list.replaceChildren(h("p", { class:"muted", text:"جاري التحميل..." }));
@@ -270,7 +288,7 @@ function renderReqs(m){
         const it = h("div", { class:"item" },
           h("div", { class:"top" },
             h("div", null, h("div", { class:"nm", text:r.name_ar }), h("div", { class:"sub ltr", style:"text-align:right;direction:ltr", text:r.name_en })),
-            chip(r.status)),
+            h("div", null, chip(r.status), r.kind === "REPLACEMENT" ? h("span", { class:"chip", style:"margin-right:4px", text:"بدل" }) : null)),
           h("div", { class:"sub", text: r.job_title_ar + " · " + r.department }),
           h("div", { class:"sub" }, "طلب ", h("b", { class:"ltr", text:r.request_no }), " · ", day(r.submitted_at),
             r.badge_serial ? [" · باج ", h("b", { text:r.badge_serial }), " · ينتهي ", day(r.valid_to)] : ""));
@@ -317,6 +335,8 @@ async function openRequest(id){
   if(d.preview) m.append(previewCard(d));
   if(ME.role === "VERIFIER" && r.status === "UNDER_REVIEW") m.append(reviewForm(r.id));
   if(ME.role === "APPROVER" && r.status === "PENDING_APPROVAL") m.append(approvalForm(r.id));
+  if(d.badge_history && d.badge_history.length > 1) m.append(historyCard(d.badge_history));
+  if(d.badge && d.badge.status !== "REVOKED" && ["SUPER_ADMIN", "ASSISTANT_ADMIN", "APPROVER"].includes(ME.role) && ["PRINTED", "DELIVERED", "EXPIRED"].includes(r.status)) m.append(lifecycleForm(d.badge));
   if(d.badge && ["SUPER_ADMIN", "APPROVER"].includes(ME.role) && ["PRINTED", "DELIVERED"].includes(r.status)) m.append(reprintForm(d.badge.id));
 
   if(d.reviews.length) m.append(h("div", { class:"card" }, h("h2", { text:"سجل التدقيق" }), d.reviews.map(v =>
@@ -406,6 +426,43 @@ function approvalForm(id){
   return h("div", { class:"card" }, h("h2", { text:"قرار المدير" }), h("label", { text:"ملاحظات / سبب القرار" }), reason, ok, rej, ret);
 }
 
+const REPL_AR = { LOST:"بدل فاقد", DAMAGED:"بدل تالف", RENEWAL:"تجديد" };
+const BADGE_ST_AR = { ACTIVE:"فعّال", EXPIRED:"منتهي", REVOKED:"ملغى" };
+function historyCard(list){
+  return h("div", { class:"card" }, h("h2", { text:"سجل باجات الموظف" }),
+    tbl(["رقم الباج", "الحالة", "الإصدار", "ينتهي في", "سبب الإصدار"], list.map(x => [x.serial_no, BADGE_ST_AR[x.status] || x.status, day(x.issued_at), day(x.valid_to), x.replace_reason ? REPL_AR[x.replace_reason] : "إصدار أول"])));
+}
+function lifecycleForm(badge){
+  const canReplace = ["SUPER_ADMIN", "APPROVER"].includes(ME.role);
+  const box = h("div", { class:"card" }, h("h2", { text:"إدارة الباج رقم " + badge.serial_no }));
+  if(canReplace){
+    const reason = h("select", null, h("option", { value:"LOST", text:"فقدان الباج" }), h("option", { value:"DAMAGED", text:"تلف الباج" }), h("option", { value:"RENEWAL", text:"تجديد (باج منتهي الصلاحية)" }));
+    const note = h("textarea", { placeholder:"ملاحظة أو رقم/تاريخ الأمر الإداري" });
+    const go = h("button", { class:"btn block", style:"margin-top:8px", text:"إصدار باج بدل (رقم جديد وصلاحية سنتين)" });
+    go.onclick = async () => {
+      if(note.value.trim().length < 3){ toast("اكتب الملاحظة", true); return; }
+      if(!confirm("إصدار باج جديد؟ سيُلغى الباج القديم (إلا في التجديد) ويظهر الجديد لموظف الطباعة.")) return;
+      go.disabled = true;
+      try{
+        const j = await api("badge.replace", { badge_id:badge.id, reason:reason.value, note:note.value });
+        toast("تم إصدار الباج الجديد رقم " + j.serial + " وهو جاهز للطباعة");
+        const m = document.getElementById("main"); m.replaceChildren(); renderReqs(m);
+      }catch(e){ toast(e.message, true); go.disabled = false; }
+    };
+    box.append(h("h3", { text:"إصدار بدل" }), reason, note, go);
+  }
+  const why = h("textarea", { placeholder:"سبب إلغاء الباج (انتهاء خدمة، نقل، قرار إداري...)" });
+  const rv = h("button", { class:"btn red block", style:"margin-top:8px", text:"إلغاء الباج" });
+  rv.onclick = async () => {
+    if(why.value.trim().length < 5){ toast("اكتب سبب الإلغاء", true); return; }
+    if(!confirm("إلغاء الباج نهائياً؟ سيظهر ملغى عند مسح QR.")) return;
+    rv.disabled = true;
+    try{ await api("badge.revoke", { badge_id:badge.id, reason:why.value }); toast("تم إلغاء الباج"); const m = document.getElementById("main"); m.replaceChildren(); renderReqs(m); }
+    catch(e){ toast(e.message, true); rv.disabled = false; }
+  };
+  box.append(h("h3", { text:"إلغاء الباج" }), why, rv);
+  return box;
+}
 function reprintForm(badgeId){
   const reason = h("textarea", { placeholder:"سبب إعادة الطباعة (باج تالف أو مفقود...)" });
   const btn = h("button", { class:"btn block", style:"margin-top:10px", text:"السماح بإعادة الطباعة" });
@@ -420,6 +477,62 @@ function reprintForm(badgeId){
   return h("div", { class:"card" }, h("h2", { text:"إعادة طباعة الباج" }), h("p", { class:"muted", text:"يستخدم عند تلف الباج أو فقدانه. التصريح يُستعمل مرة واحدة ويظهر لموظف الطباعة." }), reason, btn);
 }
 
+/* ---------- التقارير والتصدير ---------- */
+const HRS = (x) => x == null ? "—" : (Number(x) >= 48 ? (Number(x) / 24).toFixed(1) + " يوم" : x + " ساعة");
+function downloadXlsx(name, headers, rows){
+  if(!window.XLSX){ toast("مكتبة Excel لم تُحمَّل. تحقق من الإنترنت وأعد المحاولة.", true); return; }
+  const ws = XLSX.utils.aoa_to_sheet([headers].concat(rows)), wb = XLSX.utils.book_new();
+  wb.Workbook = { Views:[{ RTL:true }] }; XLSX.utils.book_append_sheet(wb, ws, "Data");
+  XLSX.writeFile(wb, name + ".xlsx");
+}
+async function exportRequests(filters){
+  toast("جاري تجهيز الملف...");
+  const rows = []; let off = 0, total = 1;
+  while(off < total){
+    const j = await api("requests.list", Object.assign({}, filters, { limit:100, offset:off }));
+    total = j.total; if(!j.rows.length) break;
+    j.rows.forEach(r => rows.push([r.badge_serial || "", r.request_no, r.name_ar, r.name_en, r.job_title_ar, r.job_title_en, r.department, r.job_number || "", r.phone, day(r.submitted_at), STATUS_AR[r.status] || r.status, r.badge_status || "", r.valid_to ? day(r.valid_to) : ""]));
+    off += 100;
+  }
+  downloadXlsx("badges-requests", ["رقم الباج", "رقم الطلب", "الاسم بالعربية", "الاسم بالإنجليزية", "العنوان الوظيفي (ع)", "العنوان الوظيفي (E)", "القسم", "الرقم الوظيفي", "الهاتف", "تاريخ التسجيل", "حالة الطلب", "حالة الباج", "ينتهي في"], rows);
+  toast("تم تجهيز الملف (" + rows.length + " سجل)");
+}
+function tbl(headers, rows){
+  return h("div", { class:"tw" }, h("table", null, h("thead", null, h("tr", null, headers.map(x => h("th", { text:x })))),
+    h("tbody", null, rows.map(r => h("tr", null, r.map(c => h("td", { text:c == null ? "" : c })))))));
+}
+async function renderReports(m){
+  m.append(h("p", { class:"muted", text:"جاري التحميل..." }));
+  let j; try{ j = await api("report.summary"); }catch(e){ m.replaceChildren(h("div", { class:"card", text:e.message })); return; }
+  const s = j.summary, sts = j.stats, b = sts.by_status || {}, n = (k) => b[k] || 0;
+  const issued = Object.values(sts.badges_by_status || {}).reduce((x, y) => x + y, 0);
+  const cards = [["الموظفون المسجلون", sts.employees], ["الباجات الصادرة", issued], ["نسخ مطبوعة", s.printed_copies], ["الباجات المسلّمة", n("DELIVERED") + n("EXPIRED")],
+    ["طلبات مرفوضة", n("REJECTED")], ["طلبات معادة للتعديل", n("RETURNED")], ["باجات منتهية", s.expiry.expired],
+    ["متوسط وقت التدقيق", HRS(s.avg_verify_hours)], ["متوسط وقت الموافقة", HRS(s.avg_approval_hours)], ["متوسط وقت إصدار الباج", HRS(s.avg_issue_hours)]];
+  const exp = h("div"), expBox = h("div");
+  async function loadExpiry(label, days, onlyExpired){
+    expBox.replaceChildren(h("p", { class:"muted", text:"جاري التحميل..." }));
+    try{
+      const r = await api("report.expiry", { days });
+      let rows = r.rows; if(onlyExpired) rows = rows.filter(x => x.days_left < 0); else rows = rows.filter(x => x.days_left >= 0);
+      const data = rows.map(x => [x.serial_no, x.name_ar, x.department, day(x.valid_to), x.days_left]);
+      expBox.replaceChildren(h("h3", { text:label + " (" + data.length + ")" }), data.length ? tbl(["رقم الباج", "الاسم", "القسم", "ينتهي في", "الأيام المتبقية"], data) : h("p", { class:"muted", text:"لا توجد باجات." }),
+        data.length ? h("button", { class:"btn sec sm noprint", style:"margin-top:8px", text:"تصدير Excel", onclick:() => downloadXlsx("badge-expiry", ["رقم الباج", "الاسم", "القسم", "ينتهي في", "الأيام المتبقية"], data) }) : null);
+    }catch(e){ expBox.replaceChildren(h("div", { class:"muted", text:e.message })); }
+  }
+  const eb = (t, v, days, only) => h("button", { class:"btn sec noprint", text:t + ": " + v, onclick:() => loadExpiry(t, days, only) });
+  exp.append(h("div", { class:"row" }, eb("منتهية", s.expiry.expired, 365, true), eb("خلال 7 أيام", s.expiry.d7, 7), eb("خلال 30 يوماً", s.expiry.d30, 30), eb("خلال 90 يوماً", s.expiry.d90, 90)), expBox);
+  const dep = (s.by_department || []).map(d => [d.name, d.total, d.approved, d.printed, d.delivered, d.returned, d.rejected]);
+  m.replaceChildren(
+    h("div", { class:"card noprint" }, h("div", { class:"row" },
+      h("button", { class:"btn", text:"تصدير كل الطلبات Excel", onclick:() => exportRequests({}).catch(e => toast(e.message, true)) }),
+      h("button", { class:"btn sec", text:"طباعة / حفظ PDF", onclick:() => window.print() }))),
+    h("div", { class:"cards" }, cards.map(([l, v]) => h("div", { class:"stat" }, h("b", { text:v }), h("span", { text:l })))),
+    h("div", { class:"card", style:"margin-top:12px" }, h("h2", { text:"انتهاء الصلاحية" }), exp),
+    h("div", { class:"card" }, h("h2", { text:"إحصائيات حسب القسم" }), tbl(["القسم", "الطلبات", "موافق عليها", "مطبوعة", "مسلّمة", "معادة", "مرفوضة"], dep)),
+    h("p", { class:"muted", text:"أوقات المتوسط محسوبة من تاريخ تقديم الطلب. تاريخ التقرير: " + new Date().toLocaleDateString("ar") }));
+}
+
 /* ---------- الحسابات ---------- */
 async function renderUsers(m){
   const isSuper = ME.role === "SUPER_ADMIN";
@@ -432,7 +545,7 @@ async function renderUsers(m){
         const body = h("div", { class:"item", style:"cursor:default" },
           h("div", { class:"top" }, h("div", null, h("div", { class:"nm", text:u.full_name }), h("div", { class:"sub ltr", style:"direction:ltr;text-align:right", text:u.username })),
             h("span", { class:"chip "+(u.is_active ? "on" : "off"), text:u.is_active ? "فعّال" : "معطّل" })),
-          h("div", { class:"sub", text:ROLE_AR[u.role]+" · آخر دخول: "+fmt(u.last_login_at) }));
+          h("div", { class:"sub", text:ROLE_AR[u.role]+" · آخر دخول: "+fmt(u.last_login_at)+" · التحقق بخطوتين: "+(u.totp_enabled ? "مفعّل" : "غير مفعّل") }));
         if(isSuper){
           const role = h("select", null, Object.keys(ROLE_AR).map(k => h("option", { value:k, text:ROLE_AR[k], selected: u.role === k ? "selected" : null })));
           const pw = h("input", { class:"ltr", type:"password", placeholder:"كلمة مرور جديدة (اتركها فارغة للإبقاء)", autocomplete:"new-password" });
@@ -445,7 +558,11 @@ async function renderUsers(m){
             try{ await api("users.update", p); toast("تم الحفظ"); load(); }catch(e){ toast(e.message, true); }
           };
           tog.onclick = async () => { try{ await api("users.update", { id:u.id, is_active:!u.is_active }); load(); }catch(e){ toast(e.message, true); } };
-          body.append(h("div", { class:"row", style:"margin-top:8px" }, role, pw), h("div", { class:"row", style:"margin-top:8px" }, save, tog));
+          const rst = (u.totp_enabled && !self) ? h("button", { class:"btn sec", text:"إعادة ضبط التحقق بخطوتين", onclick:async () => {
+            if(!confirm("إعادة ضبط التحقق بخطوتين لهذا المستخدم؟ سيُسجَّل خروجه ويفعّله من جديد.")) return;
+            try{ await api("users.update", { id:u.id, reset_totp:true }); toast("تمت إعادة الضبط"); load(); }catch(e){ toast(e.message, true); }
+          } }) : null;
+          body.append(h("div", { class:"row", style:"margin-top:8px" }, role, pw), h("div", { class:"row", style:"margin-top:8px" }, save, tog), rst ? h("div", { style:"margin-top:8px" }, rst) : null);
         }
         box.append(body);
       });
