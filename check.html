@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>فحص الموقع</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f3f6f8;margin:0;padding:12px;color:#17262e;line-height:1.7}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 8px rgba(0,0,0,.08)}
+h1{font-size:19px;margin:4px 0 10px}h2{font-size:16px;margin:0 0 6px}
+.ok{color:#1e8449}.bad{color:#c0392b}.warn{color:#b9770e}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eef2f4;padding:5px 0;font-size:14px}
+.row span:last-child{direction:ltr;text-align:left}
+button{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;background:#0b6e8a;color:#fff;width:100%}
+</style>
+</head>
+<body>
+<h1>فحص الموقع (أداة تشخيص)</h1>
+<div class="card"><h2>المتصفح</h2><div id="env"></div></div>
+<div class="card"><h2>ملفات الموقع</h2><div id="files">جاري الفحص...</div></div>
+<div class="card"><h2>الاتصال</h2><div id="net">جاري الفحص...</div></div>
+<button id="again">إعادة الفحص</button>
+<script>
+var EXPECTED = {"index.html": 38612, "admin.html": 46588, "studio.html": 42057, "print.html": 20945, "verify.html": 4212, "account.html": 9783, "render.js": 5072};
+var API = "https://ppcglbgcaqgjmapyyxae.supabase.co/functions/v1/smooth-action?action=departments";
+function row(box, label, value, cls){
+  var d = document.createElement("div"); d.className = "row";
+  var a = document.createElement("span"); a.textContent = label;
+  var b = document.createElement("span"); b.textContent = value; if(cls) b.className = cls;
+  d.appendChild(a); d.appendChild(b); box.appendChild(d);
+}
+function timeout(ms){ return new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("timeout")); }, ms); }); }
+function ping(url){
+  var t0 = Date.now();
+  return Promise.race([fetch(url, { mode:"no-cors", cache:"no-store" }), timeout(7000)]).then(function(){ return Date.now() - t0; });
+}
+async function run(){
+  var env = document.getElementById("env"); env.textContent = "";
+  row(env, "الجافاسكربت", "يعمل ✔", "ok");
+  row(env, "الصفحة داخل إطار؟", window.top === window.self ? "لا ✔" : "نعم ✘ (هذا يخفي الصفحات)", window.top === window.self ? "ok" : "bad");
+  row(env, "المتصفح", navigator.userAgent.slice(0, 90));
+  var fb = document.getElementById("files"); fb.textContent = "";
+  for(var name in EXPECTED){
+    try{
+      var r = await fetch(name + "?t=" + Date.now(), { cache:"no-store" });
+      if(!r.ok){ row(fb, name, "غير موجود (" + r.status + ") ✘", "bad"); continue; }
+      var n = (await r.arrayBuffer()).byteLength;
+      if(n === EXPECTED[name]) row(fb, name, "النسخة الأحدث ✔", "ok");
+      else row(fb, name, "موجود لكن مختلف (" + n + " بدل " + EXPECTED[name] + ") ⚠", "warn");
+    }catch(e){ row(fb, name, "تعذر الفحص ✘", "bad"); }
+  }
+  var nb = document.getElementById("net"); nb.textContent = "";
+  var tests = [
+    ["خادم النظام (الأقسام)", function(){ return Promise.race([fetch(API), timeout(8000)]).then(function(r){ return r.json(); }).then(function(j){ return (j.departments ? j.departments.length + " قسم" : "رد غير متوقع"); }); }],
+    ["خطوط Google", function(){ return ping("https://fonts.googleapis.com/css2?family=Cairo").then(function(ms){ return "متاحة (" + ms + " ملّي ثانية)"; }); }],
+    ["jsDelivr (أداة إزالة الخلفية)", function(){ return ping("https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/selfie_segmentation.js").then(function(ms){ return "متاح (" + ms + " ملّي ثانية)"; }); }],
+    ["cdnjs (مكتبات اللوحة)", function(){ return ping("https://cdnjs.cloudflare.com/ajax/libs/konva/9.3.6/konva.min.js").then(function(ms){ return "متاح (" + ms + " ملّي ثانية)"; }); }]
+  ];
+  for(var i = 0; i < tests.length; i++){
+    try{ row(nb, tests[i][0], (await tests[i][1]()) + " ✔", "ok"); }
+    catch(e){ row(nb, tests[i][0], "محجوب أو بطيء ✘", "bad"); }
+  }
+}
+document.getElementById("again").onclick = run;
+run();
+</script>
+</body>
+</html>
