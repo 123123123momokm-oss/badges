@@ -2,9 +2,16 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<script>if(window.top!==window.self){document.documentElement.style.display="none";}</script>
+<script>
+window.addEventListener("error", function(e){
+  var d = document.createElement("div");
+  d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#c0392b;color:#fff;padding:8px 10px;font:13px/1.5 sans-serif;direction:ltr;word-break:break-all";
+  d.textContent = "خطأ بالصفحة: " + (e.message || "") + " (" + String(e.filename || "").split("/").pop() + ":" + (e.lineno || "") + ")";
+  (document.body || document.documentElement).appendChild(d);
+});
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>منظومة إصدار الباجات التعريفية – مستشفى الإمام الحسن المجتبى (ع)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,6 +66,7 @@ input.bad,select.bad{border-color:var(--err)}
 </style>
 </head>
 <body>
+<noscript><div style="padding:16px;background:#fdecea;color:#c0392b;text-align:center;font:16px sans-serif">يلزم تفعيل الجافاسكربت في المتصفح لاستخدام هذه الصفحة.</div></noscript>
 <div class="wrap">
 
 <!-- الصفحة الرئيسية -->
