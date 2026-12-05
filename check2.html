@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فحص الصفحة الرئيسية</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f3f6f8;margin:0;padding:12px;color:#17262e;line-height:1.7}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+h1{font-size:19px;margin:4px 0 10px}h2{font-size:16px;margin:0 0 6px}
+.ok{color:#1e8449}.bad{color:#c0392b}.warn{color:#b9770e}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eef2f4;padding:5px 0;font-size:14px}
+.row span:last-child{direction:ltr;text-align:left;word-break:break-all}
+iframe{width:100%;height:430px;border:2px solid #0b6e8a;border-radius:10px;background:#fff}
+a.btn{display:block;text-align:center;border-radius:10px;padding:11px;font-weight:700;background:#0b6e8a;color:#fff;text-decoration:none;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>فحص الصفحة الرئيسية</h1>
+<div class="card"><h2>1) الصفحة داخل إطار (للمعاينة)</h2>
+<iframe id="f" title="index"></iframe></div>
+<div class="card"><h2>2) تقرير الفحص</h2><div id="rep">جاري الفحص...</div></div>
+<div class="card"><h2>3) بيئة المتصفح</h2><div id="env"></div></div>
+<a class="btn" id="open" href="index.html">فتح الصفحة الرئيسية كصفحة كاملة</a>
+<script>
+function row(box, label, value, cls){
+  var d = document.createElement("div"); d.className = "row";
+  var a = document.createElement("span"); a.textContent = label;
+  var b = document.createElement("span"); b.textContent = value; if(cls) b.className = cls;
+  d.appendChild(a); d.appendChild(b); box.appendChild(d);
+}
+var f = document.getElementById("f");
+f.onload = function(){
+  setTimeout(function(){
+    var rep = document.getElementById("rep"); rep.textContent = "";
+    try{
+      var d = f.contentDocument;
+      if(!d){ row(rep, "قراءة الإطار", "ممنوعة", "bad"); return; }
+      var home = d.getElementById("v-home");
+      row(rep, "حالة التحميل", d.readyState, d.readyState === "complete" ? "ok" : "warn");
+      row(rep, "حجم الصفحة (حرف)", String(d.documentElement.outerHTML.length), d.documentElement.outerHTML.length > 20000 ? "ok" : "bad");
+      row(rep, "عنوان الصفحة", d.title || "(فارغ)");
+      row(rep, "طول النص الظاهر", String((d.body && d.body.innerText || "").length), (d.body && d.body.innerText.length > 50) ? "ok" : "bad");
+      row(rep, "قسم الواجهة الرئيسية", home ? f.contentWindow.getComputedStyle(home).display : "غير موجود", home ? "ok" : "bad");
+      var err = (d.body && d.body.innerText.indexOf("خطأ بالصفحة") > -1) ? d.body.innerText.split("\n").filter(function(x){ return x.indexOf("خطأ بالصفحة") > -1; })[0] : "";
+      row(rep, "أخطاء الصفحة", err || "لا يوجد", err ? "bad" : "ok");
+      row(rep, "لون الخلفية", f.contentWindow.getComputedStyle(d.body).backgroundColor);
+      row(rep, "خط الصفحة", f.contentWindow.getComputedStyle(d.body).fontFamily.slice(0, 40));
+    }catch(e){ row(rep, "خطأ بالفحص", String(e).slice(0, 120), "bad"); }
+  }, 2500);
+};
+f.src = "index.html?x=" + Date.now();
+var env = document.getElementById("env");
+function t(label, fn){ try{ row(env, label, String(fn()), "ok"); }catch(e){ row(env, label, "خطأ: " + String(e).slice(0, 60), "bad"); } }
+t("المتصفح", function(){ return navigator.userAgent.slice(0, 80); });
+t("الشاشة", function(){ return screen.width + "x" + screen.height + " @" + devicePixelRatio; });
+t("localStorage", function(){ localStorage.setItem("t", "1"); localStorage.removeItem("t"); return "يعمل"; });
+t("sessionStorage", function(){ sessionStorage.setItem("t", "1"); sessionStorage.removeItem("t"); return "يعمل"; });
+t("randomUUID", function(){ return typeof crypto.randomUUID === "function" ? "متاح" : "غير متاح"; });
+t("aspect-ratio", function(){ return CSS.supports("aspect-ratio", "3/4") ? "مدعوم" : "غير مدعوم"; });
+t("inset", function(){ return CSS.supports("inset", "0") ? "مدعوم" : "غير مدعوم"; });
+t("الاتصال", function(){ return navigator.onLine ? "متصل" : "غير متصل"; });
+t("وضع الظلام الإجباري", function(){ return matchMedia("(prefers-color-scheme: dark)").matches ? "الجهاز بالوضع الليلي" : "الجهاز بالوضع الفاتح"; });
+</script>
+</body>
+</html>
