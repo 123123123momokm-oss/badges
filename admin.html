@@ -85,6 +85,8 @@ th,td{padding:7px 8px;border-bottom:1px solid #edf1f3;text-align:right}
 th{background:#e4eef2;color:var(--pd);white-space:nowrap}
 .tw{overflow-x:auto}
 @media print{.hdr,.tabs,.noprint,.toast,.btn{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.wrap{max-width:none}}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.mdl .box{background:#fff;border-radius:16px;padding:16px;max-width:440px;width:100%;margin-top:30px}
 .pv{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .pv .side{direction:ltr;box-shadow:0 2px 10px rgba(0,0,0,.3);line-height:0}
 </style>
@@ -534,6 +536,25 @@ async function renderReports(m){
 }
 
 /* ---------- الحسابات ---------- */
+function confirmDeleteUser(u, done){
+  const input = h("input", { class:"ltr", placeholder:u.username, autocapitalize:"none", autocomplete:"off" });
+  const go = h("button", { class:"btn red", text:"حذف نهائي", disabled:"disabled" });
+  const cancel = h("button", { class:"btn sec", text:"إلغاء" });
+  const ov = h("div", { class:"mdl" }, h("div", { class:"box" },
+    h("h2", { text:"حذف الحساب نهائياً" }),
+    h("p", { text:"سيُحذف حساب «" + u.full_name + "» (" + u.username + ") ولن يستطيع الدخول للنظام أبداً. هذا الإجراء نهائي ولا يمكن التراجع عنه." }),
+    h("p", { class:"muted", text:"سجل العمليات التي نفذها سابقاً يبقى محفوظاً باسمه، ولا يتأثر أي موظف أو باج." }),
+    h("label", { text:"اكتب اسم المستخدم للتأكيد: " + u.username }), input,
+    h("div", { class:"row", style:"margin-top:10px" }, go, cancel)));
+  input.oninput = () => { if(input.value.trim().toLowerCase() === u.username) go.removeAttribute("disabled"); else go.setAttribute("disabled", "disabled"); };
+  cancel.onclick = () => ov.remove();
+  go.onclick = async () => {
+    go.setAttribute("disabled", "disabled");
+    try{ await api("users.delete", { id:u.id, confirm_username:u.username }); ov.remove(); toast("تم حذف الحساب"); done(); }
+    catch(e){ toast(e.message, true); input.oninput(); }
+  };
+  document.body.append(ov);
+}
 async function renderUsers(m){
   const isSuper = ME.role === "SUPER_ADMIN";
   const box = h("div");
@@ -563,6 +584,7 @@ async function renderUsers(m){
             try{ await api("users.update", { id:u.id, reset_totp:true }); toast("تمت إعادة الضبط"); load(); }catch(e){ toast(e.message, true); }
           } }) : null;
           body.append(h("div", { class:"row", style:"margin-top:8px" }, role, pw), h("div", { class:"row", style:"margin-top:8px" }, save, tog), rst ? h("div", { style:"margin-top:8px" }, rst) : null);
+          if(!self) body.append(h("button", { class:"btn red block", style:"margin-top:8px", text:"حذف الحساب نهائياً", onclick:() => confirmDeleteUser(u, load) }));
         }
         box.append(body);
       });

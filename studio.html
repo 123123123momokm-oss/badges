@@ -14,6 +14,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/konva/9.3.6/konva.min.js"></script>
 <script>window.Konva||document.write('<script src="https://cdn.jsdelivr.net/npm/konva@9.3.6/konva.min.js"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="render.js"></script>
 <script>window.qrcode||document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>')</script>
 <style>
 :root{--p:#0b6e8a;--pd:#084f63;--bg:#f3f6f8;--card:#fff;--tx:#17262e;--mu:#62757f;--bd:#d5dfe4;--err:#c0392b;--ok:#1e8449}
@@ -57,6 +58,18 @@ textarea{min-height:60px}
 .lay .nm{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lay button{border:0;background:#eef3f5;border-radius:7px;width:30px;height:30px;font-size:14px;cursor:pointer}
 .add button{display:block;width:100%;margin-bottom:8px;text-align:right}
+.tgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.tgrid{grid-template-columns:1fr 1fr}}
+.tcard{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 8px rgba(11,60,80,.08);display:flex;gap:12px}
+.tth{width:110px;min-height:150px;flex:none;border-radius:8px;background:#eef3f5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tth .tholder{direction:ltr;line-height:0;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.tinfo{flex:1;min-width:0}.tinfo .nm{font-weight:700;font-size:16px}
+.tmeta{font-size:13px;color:var(--mu)}
+.mdl{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:70;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.mdl .box{background:#fff;border-radius:16px;padding:14px;max-width:520px;width:100%;margin-top:20px}
+.vrow{border-bottom:1px solid #edf1f3;padding:8px 0}
+.chip.gray{background:#eceff1;color:#546e7a}
+.help{background:#eef6f9;border-radius:10px;padding:10px;font-size:13px;color:#33515c;line-height:1.7}
 .banner{background:#fdf2dc;color:#8a5a00;padding:8px 12px;font-size:14px}
 .hidden{display:none!important}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17262e;color:#fff;padding:11px 16px;border-radius:12px;z-index:60;max-width:90%;font-size:14px}
@@ -73,6 +86,8 @@ textarea{min-height:60px}
       <h2>قالب جديد</h2>
       <div class="row"><input id="newname" placeholder="اسم القالب، مثل: باج الموظفين 2026" style="flex:1;min-width:200px"><button class="btn" id="newbtn">إنشاء</button></div>
     </div>
+    <div class="card"><div class="help"><b>الأرشفة:</b> توقف استخدام القالب للباجات الجديدة، وتبقى الباجات القديمة ويمكن إعادة طباعتها، وتقدر تستعيده بأي وقت.<br><b>الحذف النهائي:</b> يمسح القالب كلياً، ولا يُسمح به إلا إذا لم يصدر منه أي باج.<br><b>تعديل قالب مستخدم:</b> ينشئ إصداراً جديداً، ولا يتغير شي بالباجات القديمة.</div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="show-arch" style="width:auto"> إظهار القوالب المؤرشفة</label></div>
     <div id="tpls"><p class="muted">جاري التحميل...</p></div>
   </div>
 </div>
@@ -117,6 +132,7 @@ textarea{min-height:60px}
     </div>
   </div>
 </div>
+<div id="vmodal" class="mdl hidden"></div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -534,9 +550,80 @@ function updateButtons(){
   const sup = !!ME && ME.role === "SUPER_ADMIN", used = USED.indexOf(V.id) >= 0;
   $("b-save").classList.toggle("hidden", RO); $("b-approve").classList.toggle("hidden", RO || !sup);
   $("b-new").classList.toggle("hidden", !RO);
-  $("b-default").classList.toggle("hidden", !(RO && !T.is_default && sup));
+  $("b-default").classList.toggle("hidden", !(RO && !T.is_default && sup && !T.archived_at));
   $("b-unapprove").classList.toggle("hidden", !(RO && sup && !used));
   $("b-delver").classList.toggle("hidden", !(!RO && sup));
+}
+let SHOW_ARCH = false;
+const fmtDate = (s) => s ? new Date(s).toLocaleDateString("ar", { year:"numeric", month:"short", day:"numeric" }) : "—";
+async function drawThumb(box, tid){
+  try{
+    const j = await api("template.preview", { template_id:tid });
+    const imgs = {};
+    await Promise.all(Object.keys(j.urls).map(async (k) => { imgs[k] = await BadgeRender.loadImage(j.urls[k]); }));
+    const ppm = 12, scale = Math.min(1, 100 / (j.width_mm * ppm)), holder = h("div", { class:"tholder" });
+    box.replaceChildren(holder);
+    BadgeRender.draw({ container:holder, elements:j.front, widthMm:j.width_mm, heightMm:j.height_mm, ppm, scale, imgs,
+      data:{ name_ar:"اسم الموظف", name_en:"Employee Name", job_title_ar:"العنوان الوظيفي", job_title_en:"Job Title", department:"القسم", job_number:"0000", serial:"0000", issue_date:"01/01/2026", expiry_date:"01/01/2028", verify_url:"https://example.org", photo:samplePhoto() } });
+  }catch(e){ box.replaceChildren(h("span", { class:"muted", text:"لا توجد معاينة" })); }
+}
+async function editTemplate(t){
+  try{
+    const j = await api("template.newversion", { template_id:t.id });
+    toast(j.existing ? "تم فتح المسودة المفتوحة" : "تم إنشاء إصدار جديد للتعديل، والباجات القديمة لن تتأثر");
+    await openTemplate(t.id, j.version_id);
+  }catch(e){ toast(e.message, true); }
+}
+async function archiveTpl(t){
+  if(!confirm("أرشفة القالب «" + t.name + "»؟\n\n• يتوقف استخدامه للباجات الجديدة\n• الباجات القديمة تبقى وتُعاد طباعتها عند الحاجة\n• تقدر تستعيده بأي وقت")) return;
+  try{ await api("template.archive", { template_id:t.id }); toast("تمت الأرشفة"); openList(); }catch(e){ toast(e.message, true); }
+}
+async function restoreTpl(t){
+  try{ await api("template.restore", { template_id:t.id }); toast("تمت الاستعادة"); openList(); }catch(e){ toast(e.message, true); }
+}
+async function deleteTpl(t){
+  if(!confirm("حذف القالب «" + t.name + "» نهائياً بكل نسخه؟\nهذا لا يمكن التراجع عنه. (مسموح لأنه لم يصدر منه أي باج)")) return;
+  try{ await api("template.delete", { template_id:t.id }); toast("تم الحذف النهائي"); openList(); }catch(e){ toast(e.message, true); }
+}
+async function showVersions(t){
+  const m = $("vmodal"); m.onclick = (e) => { if(e.target === m) m.classList.add("hidden"); };
+  m.replaceChildren(h("div", { class:"box" }, h("p", { class:"muted", text:"جاري التحميل..." }))); m.classList.remove("hidden");
+  try{
+    const j = await api("template.versions", { template_id:t.id });
+    const box = h("div", { class:"box" }, h("div", { class:"row" }, h("b", { text:"إصدارات: " + t.name }), h("button", { class:"btn sm sec", text:"إغلاق", onclick:() => m.classList.add("hidden") })));
+    j.versions.forEach((v, i) => {
+      const acts = h("div", { class:"row", style:"margin-top:6px" });
+      acts.append(h("button", { class:"btn sm sec", text: v.is_approved ? "فتح (عرض)" : "فتح المسودة", onclick:() => { m.classList.add("hidden"); openTemplate(t.id, v.id); } }));
+      if(i > 0 && !t.archived_at) acts.append(h("button", { class:"btn sm", text:"رجوع لهذا الإصدار", onclick:async () => {
+        if(!confirm("إنشاء إصدار جديد (مسودة) بنفس تصميم v" + v.version_no + "؟\nلن يتغير شي بالباجات الصادرة.")) return;
+        try{ const r = await api("template.rollback", { version_id:v.id }); m.classList.add("hidden"); toast("تم إنشاء مسودة من v" + v.version_no); await openTemplate(t.id, r.version_id); }
+        catch(e){ toast(e.message, true); }
+      } }));
+      box.append(h("div", { class:"vrow" },
+        h("div", null, h("b", { text:"v" + v.version_no }), " ", h("span", { class:"chip " + (v.is_approved ? "ok" : "warn"), text: v.is_approved ? "معتمد" : "مسودة" }), " ", i === 0 ? h("span", { class:"chip", text:"الأحدث" }) : null),
+        h("div", { class:"tmeta", text:"أُنشئ: " + fmtDate(v.created_at) + (v.created_by_name ? " بواسطة " + v.created_by_name : "") }),
+        v.note ? h("div", { class:"tmeta", text:"ملاحظة: " + v.note }) : null,
+        h("div", { class:"tmeta", text:"الباجات الصادرة بهذا الإصدار: " + v.issued_count }), acts));
+    });
+    m.replaceChildren(box);
+  }catch(e){ m.classList.add("hidden"); toast(e.message, true); }
+}
+function tplCard(t){
+  const sup = !!ME && ME.role === "SUPER_ADMIN", L = t.latest;
+  const th = h("div", { class:"tth" }, h("span", { class:"muted", text:"..." })); drawThumb(th, t.id);
+  const b = (txt, cls, fn) => h("button", { class:"btn sm " + (cls || ""), text:txt, onclick:fn });
+  const btns = h("div", { class:"row", style:"margin-top:8px" });
+  if(!t.archived_at) btns.append(b("تعديل", "", () => editTemplate(t)));
+  btns.append(b("الإصدارات", "sec", () => showVersions(t)));
+  if(sup) btns.append(t.archived_at ? b("استعادة", "green", () => restoreTpl(t)) : b("أرشفة", "sec", () => archiveTpl(t)));
+  if(sup && t.issued_count === 0) btns.append(b("حذف نهائي", "red", () => deleteTpl(t)));
+  return h("div", { class:"tcard" }, th, h("div", { class:"tinfo" },
+    h("div", { class:"nm", text:t.name }),
+    h("div", { style:"margin:4px 0" }, h("span", { class:"chip " + (t.archived_at ? "gray" : "ok"), text: t.archived_at ? "مؤرشف" : "نشط" }), " ", t.is_default ? h("span", { class:"chip ok", text:"افتراضي" }) : null),
+    h("div", { class:"tmeta", text:"الإصدار الحالي: v" + (L ? L.version_no : "—") + (L ? (L.is_approved ? " (معتمد)" : " (مسودة)") : "") }),
+    h("div", { class:"tmeta", text:"الباجات الصادرة: " + t.issued_count }),
+    h("div", { class:"tmeta", text:"آخر تعديل: " + fmtDate(t.last_updated) }),
+    t.issued_count > 0 ? h("div", { class:"tmeta", text:"لا يُحذف نهائياً لأن باجات صدرت منه، لكن يمكن أرشفته." }) : null, btns));
 }
 async function openList(){
   if(dirty && !confirm("لديك تعديلات غير محفوظة. الخروج بدون حفظ؟")) return;
@@ -544,18 +631,10 @@ async function openList(){
   const box = $("tpls"); box.replaceChildren(h("p", { class:"muted", text:"جاري التحميل..." }));
   try{
     const j = await api("templates.list"); box.replaceChildren();
-    if(!j.templates.length) box.append(h("div", { class:"card muted", text:"لا توجد قوالب بعد. أنشئ أول قالب من الأعلى." }));
-    j.templates.forEach(t => {
-      const last = t.versions[t.versions.length - 1];
-      box.append(h("div", { class:"item" }, h("div", { class:"row" },
-        h("b", { text:t.name }), t.is_default ? h("span", { class:"chip ok", text:"افتراضي" }) : null,
-        last ? h("span", { class:"chip " + (last.is_approved ? "ok" : "warn"), text:"آخر نسخة " + last.version_no + (last.is_approved ? " معتمدة" : " مسودة") }) : null,
-        h("span", { style:"flex:1" }), h("button", { class:"btn sm", text:"فتح", onclick:() => openTemplate(t.id) }),
-        (ME && ME.role === "SUPER_ADMIN") ? h("button", { class:"btn sm red", text:"حذف", onclick:async () => {
-          if(!confirm("حذف القالب «" + t.name + "» بكل نسخه نهائياً؟")) return;
-          try{ await api("template.delete", { template_id:t.id }); toast("تم حذف القالب"); openList(); }catch(e){ toast(e.message, true); }
-        } }) : null)));
-    });
+    const list = j.templates.filter(t => SHOW_ARCH || !t.archived_at);
+    if(!list.length) box.append(h("div", { class:"card muted", text: j.templates.length ? "كل القوالب مؤرشفة. فعّل «إظهار القوالب المؤرشفة»." : "لا توجد قوالب بعد. أنشئ أول قالب من الأعلى." }));
+    const grid = h("div", { class:"tgrid" }); box.append(grid);
+    list.forEach(t => grid.append(tplCard(t)));
   }catch(e){ box.replaceChildren(h("div", { class:"card", text:e.message })); }
 }
 async function openTemplate(tid, vid){
@@ -606,6 +685,7 @@ $("b-delver").onclick = async () => {
   }catch(e){ toast(e.message, true); }
 };
 $("b-back").onclick = openList;
+$("show-arch").onchange = () => { SHOW_ARCH = $("show-arch").checked; openList(); };
 $("vsel").onchange = () => openTemplate(T.id, $("vsel").value);
 $("newbtn").onclick = async () => {
   const name = $("newname").value.trim();
