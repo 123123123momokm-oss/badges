@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){document.documentElement.style.display="none";}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>استوديو المظهر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{line-height:1.6;font-size:16px;padding-bottom:84px}
+.wrap{max-width:1100px;margin:0 auto}
+.card{margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:12px 0 6px}
+.muted{font-size:14px}
+.btn{border:0;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.btn.sm{padding:7px 12px;font-size:13px}
+.hdr{padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hdr button,.hdr a.btn{border:0;border-radius:10px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer;display:inline-block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:140px}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
+input,select{width:100%;padding:9px;border:1.5px solid var(--bd);font:inherit;font-size:15px}
+input[type=color]{padding:2px;height:42px;width:56px;flex:none;min-width:0;border-radius:10px;cursor:pointer}
+input[type=range]{padding:0;border:0;accent-color:var(--p)}
+.ltr{direction:ltr;text-align:left}
+.crow{display:flex;gap:8px;align-items:center}.crow input[type=text]{flex:1}.crow .lab{flex:1.4;font-size:14px}
+details.card>summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"▾";float:left;color:var(--mu)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:700px){.pgrid{grid-template-columns:repeat(4,1fr)}}
+.pbtn{border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r-card);padding:10px;text-align:right;cursor:pointer;font:inherit}
+.pbtn.on{border-color:var(--p);box-shadow:0 0 0 3px var(--surf2)}
+.pbtn b{display:block;font-size:14px}.pbtn small{display:block;color:var(--mu);font-size:12px;line-height:1.4;margin:3px 0 6px}
+.sw{display:flex;gap:4px}.sw i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.main{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:1000px){.main{grid-template-columns:400px minmax(0,1fr);align-items:start}.stick{position:sticky;top:12px}}
+#pv{background:var(--bg);color:var(--tx);font-family:var(--font);font-size:var(--fs);border-radius:12px;overflow:hidden;border:2px dashed var(--bd);max-height:560px;overflow-y:auto}
+#pv .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 0}
+#pv .tab{white-space:nowrap;border:0;padding:9px 14px;border-radius:12px 12px 0 0;font:inherit;font-weight:600;cursor:default}
+#pv .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#pv .stat b{display:block;font-size:24px;line-height:1.2}#pv .stat span{font-size:13px}
+#pv .barrow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+#pv .barrow .n{width:80px}#pv .barrow .t{flex:1;background:var(--surf2);border-radius:6px;height:14px;overflow:hidden}
+#pv .barrow .t i{display:block;height:100%;background:var(--p)}
+#pv .chip{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px}
+#pv .msg{padding:9px 12px;border-radius:10px;margin-top:8px;font-size:14px}
+#pv table{width:100%;border-collapse:collapse;font-size:14px}#pv th,#pv td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--bd)}
+#pv .btn{padding:9px 14px;font-size:14px;margin:3px}
+#pv input,#pv select{margin-top:6px}
+.actionbar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 10px;z-index:20;display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.actionbar .btn{flex:1;min-width:120px;padding:10px 8px;font-size:13px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#17262e;color:#fff;padding:11px 16px;border-radius:12px;z-index:60;max-width:90%;font-size:14px}
+.toast.bad{background:#c0392b}
+.hidden{display:none!important}
+.chk{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:6px 0;font-size:14px}
+</style>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<div class="hdr"><b>استوديو المظهر</b><a class="btn" href="admin.html">← لوحة الإدارة</a></div>
+<div class="wrap">
+  <div id="note" class="card hidden"></div>
+  <div class="card"><h2>الثيمات الجاهزة</h2><p class="muted">اختر ثيماً كنقطة بداية، ثم عدّل عليه ما تريد. التعديل اليدوي يحوّله إلى «مخصص».</p><div id="presets" class="pgrid"></div></div>
+  <div class="main">
+    <div id="controls"></div>
+    <div class="stick"><div class="card"><h2>معاينة مباشرة</h2>
+      <p class="muted">هذي معاينة حقيقية لمكونات المنظومة. التغييرات تظهر فوراً بدون حفظ.</p>
+      <div id="pvwrap">
+        <div id="pv"><div class="app-shell">
+          <div class="hdr"><div>مدير النظام<small style="display:block;font-size:12px">لوحة الإدارة</small></div><div style="display:flex;gap:6px"><button type="button">حسابي</button><button type="button">خروج</button></div></div>
+          <div class="tabs"><button class="tab on" type="button">لوحة المعلومات</button><button class="tab" type="button">الطلبات</button><button class="tab" type="button">التقارير</button></div>
+          <div class="wrap">
+            <div class="cards">
+              <div class="stat"><b>128</b><span>الموظفون المسجلون</span></div>
+              <div class="stat"><b>12</b><span>قيد التدقيق</span></div>
+              <div class="stat"><b>96</b><span>باجات صادرة</span></div>
+              <div class="stat"><b>3</b><span>تنتهي قريباً</span></div>
+            </div>
+            <div class="card" style="margin-top:10px">
+              <h2>الطلبات حسب الحالة</h2>
+              <div class="barrow"><div class="n">معتمدة</div><div class="t"><i style="width:80%"></i></div></div>
+              <div class="barrow"><div class="n">قيد التدقيق</div><div class="t"><i style="width:35%"></i></div></div>
+              <div style="margin-top:8px"><button class="btn" type="button">زر أساسي</button><button class="btn sec" type="button">زر ثانوي</button><button class="btn red" type="button">حذف</button><button class="btn green" type="button">اعتماد</button></div>
+              <label>حقل نصي</label><input placeholder="اكتب هنا"><label>قائمة</label><select><option>خيار 1</option></select>
+              <div style="margin-top:8px"><span class="chip ok">مطبوع</span><span class="chip warn">بانتظار التدقيق</span><span class="chip off">مرفوض</span><span class="chip">جديد</span></div>
+              <div class="msg ok">تم الحفظ بنجاح</div><div class="msg err">حدث خطأ، أعد المحاولة</div>
+              <table style="margin-top:8px"><thead><tr><th>الاسم</th><th>القسم</th><th>الحالة</th></tr></thead>
+              <tbody><tr><td>موظف تجريبي 1</td><td>الطوارئ</td><td>معتمد</td></tr><tr><td>موظف تجريبي 2</td><td>الردهات</td><td>قيد التدقيق</td></tr><tr><td>موظف تجريبي 3</td><td>المختبر</td><td>مطبوع</td></tr></tbody></table>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <p class="muted" id="layoutnote"></p>
+    </div></div>
+  </div>
+</div>
+<div class="actionbar" id="actions"></div>
+<div id="toast" class="toast hidden"></div>
+<script>
+"use strict";
+var API = "https://ppcglbgcaqgjmapyyxae.supabase.co/functions/v1/quick-responder";
+var SESS = sessionStorage.getItem("sess") || "";
+if(!SESS) location.replace("admin.html");
+function $(id){ return document.getElementById(id); }
+function h(tag, props){
+  var e = document.createElement(tag), kids = Array.prototype.slice.call(arguments, 2);
+  if(props) for(var k in props){ var v = props[k];
+    if(k === "class") e.className = v; else if(k.slice(0, 2) === "on") e[k] = v; else if(k === "text") e.textContent = v;
+    else if(v !== false && v != null) e.setAttribute(k, v); }
+  (function add(a){ a.forEach(function(c){ if(Array.isArray(c)) return add(c); if(c == null || c === false) return; e.appendChild(c.nodeType ? c : document.createTextNode(String(c))); }); })(kids);
+  return e;
+}
+function toast(m, bad){ var t = $("toast"); t.textContent = m; t.className = "toast" + (bad ? " bad" : ""); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.add("hidden"); }, 3500); }
+function api(action, params){
+  return fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", "x-session":SESS }, body:JSON.stringify(Object.assign({ action:action }, params || {})) })
+    .catch(function(){ throw new Error("تعذر الاتصال بالخادم"); })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+      if(r.status === 401){ sessionStorage.removeItem("sess"); location.replace("admin.html"); throw new Error(j.error || "انتهت الجلسة"); }
+      if(!r.ok) throw new Error(j.error || "حدث خطأ"); return j; }); });
+}
+
+var T = window.Theme, draft = T.clone(T.BASE), saved = null, canSave = false, dirty = false, pagePreview = false;
+var pv = $("pv").parentNode.firstChild; // placeholder, replaced below
+pv = $("pv");
+
+var COLORS = [["primary", "اللون الأساسي"], ["secondary", "اللون الثانوي"], ["bg", "لون الخلفية"], ["card", "لون البطاقات"], ["text", "لون النصوص الرئيسية"],
+  ["muted", "لون النصوص الثانوية"], ["button", "لون الأزرار"], ["ok", "لون النجاح"], ["err", "لون الخطأ"], ["warn", "لون التحذير"], ["border", "لون الحدود والفواصل"]];
+var LAYOUT_AR = { top:"قائمة علوية (الافتراضي)", sidebar:"قائمة جانبية (تظهر بالشاشات الكبيرة)", compact:"مضغوط", dashboard:"لوحة حديثة (أزرار دائرية)" };
+var OPTIONS = {
+  shadow: [["0", "بدون"], ["1", "خفيف"], ["2", "متوسط"], ["3", "قوي"]],
+  density: [["compact", "مضغوط"], ["normal", "عادي"], ["comfortable", "مريح"]],
+  header: [["solid", "لون صلب"], ["light", "فاتح"], ["glass", "زجاجي"], ["gradient", "متدرج"]],
+  table: [["lines", "خطوط"], ["striped", "صفوف متبادلة"], ["grid", "شبكة"]],
+  stat: [["plain", "عادي"], ["filled", "معبأ"], ["outlined", "بإطار"], ["accent", "شريط ملوّن"]],
+  list: [["cards", "بطاقات"], ["flat", "مسطحة"]],
+  card: [["solid", "صلبة"], ["glass", "زجاجية"]]
+};
+
+function refresh(){
+  T.apply(draft, pv);
+  $("layoutnote").textContent = "التخطيط المختار: " + LAYOUT_AR[draft.layout] + (draft.layout === "sidebar" ? ". القائمة الجانبية تظهر في الشاشات العريضة فقط، وعلى الهاتف تبقى القائمة علوية." : "");
+  if(pagePreview) T.apply(draft);
+  renderChecks();
+}
+function touch(){ draft.preset = "custom"; dirty = true; refresh(); updatePresets(); }
+
+function colorRow(key, label){
+  var c = h("input", { type:"color", value:draft.colors[key], "aria-label":label });
+  var t = h("input", { type:"text", class:"ltr", maxlength:"7", value:draft.colors[key] });
+  c.oninput = function(){ t.value = c.value; draft.colors[key] = c.value; touch(); };
+  t.oninput = function(){ var v = t.value.trim(); if(v[0] !== "#") v = "#" + v;
+    if(/^#[0-9a-fA-F]{6}$/.test(v)){ t.style.borderColor = ""; c.value = v.toLowerCase(); draft.colors[key] = v.toLowerCase(); touch(); } else t.style.borderColor = "var(--err)"; };
+  return h("div", { class:"crow", style:"margin:6px 0" }, h("div", { class:"lab", text:label }), c, t);
+}
+function selectRow(label, obj, key, opts, num){
+  var s = h("select", null, opts.map(function(o){ return h("option", { value:o[0], text:o[1] }); }));
+  s.value = String(obj[key]); s.onchange = function(){ obj[key] = num ? Number(s.value) : s.value; touch(); };
+  return h("div", null, h("label", { text:label }), s);
+}
+function sliderRow(label, obj, key, min, max, step){
+  var out = h("b", { text:String(obj[key]) }), r = h("input", { type:"range", min:min, max:max, step:step, value:obj[key] });
+  r.oninput = function(){ obj[key] = Number(r.value); out.textContent = r.value; touch(); };
+  return h("div", null, h("label", null, label + ": ", out), r);
+}
+function section(title, open){ var d = h("details", { class:"card" }, h("summary", { text:title })); if(open) d.setAttribute("open", ""); return d; }
+
+function renderControls(){
+  var box = $("controls"); box.replaceChildren();
+  var s1 = section("الألوان", true); s1.append(h("p", { class:"muted", text:"في الوضع الداكن تُحسب ألوان الخلفية والبطاقات والنصوص تلقائياً، وتبقى الألوان الأساسية والأزرار وألوان الحالات من اختيارك." }));
+  COLORS.forEach(function(c){ s1.append(colorRow(c[0], c[1])); }); box.append(s1);
+  var s2 = section("الخطوط"); 
+  s2.append(selectRow("نوع الخط", draft.font, "family", Object.keys(T.FONTS).map(function(f){ return [f, f]; })),
+    sliderRow("حجم الخط الأساسي (مضروب)", draft.font, "scale", 0.9, 1.2, 0.05),
+    selectRow("وزن العناوين", draft.font, "headWeight", [["400", "عادي"], ["600", "نصف عريض"], ["700", "عريض"], ["800", "عريض جداً"]]),
+    h("p", { class:"muted", text:"حجم الخط يؤثر على النصوص الأساسية، والعناوين الكبيرة تبقى بأحجامها الثابتة لتحافظ على تناسق التصميم." })); box.append(s2);
+  var s3 = section("شكل المكونات");
+  s3.append(sliderRow("استدارة حواف البطاقات (px)", draft.shape, "radiusCard", 0, 32, 1), sliderRow("استدارة الأزرار (px)", draft.shape, "radiusBtn", 0, 32, 1),
+    selectRow("شدة الظلال", draft.shape, "shadow", OPTIONS.shadow, true), selectRow("المسافات والكثافة", draft.shape, "density", OPTIONS.density),
+    selectRow("تصميم رأس الصفحة", draft.shape, "header", OPTIONS.header), selectRow("شكل الجداول", draft.shape, "table", OPTIONS.table),
+    selectRow("شكل البطاقات الإحصائية", draft.shape, "stat", OPTIONS.stat), selectRow("شكل القوائم", draft.shape, "list", OPTIONS.list),
+    selectRow("نمط البطاقات", draft.shape, "card", OPTIONS.card)); box.append(s3);
+  var s4 = section("وضع العرض والتخطيط");
+  var mode = h("div", { class:"row" }, [["light", "فاتح"], ["dark", "داكن"], ["system", "حسب الجهاز"]].map(function(m){
+    var b = h("button", { class:"btn " + (draft.mode === m[0] ? "" : "sec"), type:"button", text:m[1] });
+    b.onclick = function(){ draft.mode = m[0]; touch(); renderControls(); }; return b; }));
+  s4.append(h("label", { text:"وضع العرض" }), mode, selectRow("تخطيط لوحة الإدارة", draft, "layout", Object.keys(LAYOUT_AR).map(function(k){ return [k, LAYOUT_AR[k]]; }))); box.append(s4);
+  var s5 = section("فحص التباين وسهولة القراءة"); s5.append(h("div", { id:"checks" })); box.append(s5);
+  renderChecks();
+}
+function renderChecks(){
+  var el = $("checks"); if(!el) return;
+  var cs = getComputedStyle(pv), g = function(n){ return cs.getPropertyValue(n).trim(); };
+  var pairs = [["النص الرئيسي على البطاقة", g("--tx"), g("--card"), 4.5], ["النص الرئيسي على الخلفية", g("--tx"), g("--bg"), 4.5],
+    ["النص الثانوي على البطاقة", g("--mu"), g("--card"), 3.5], ["نص الزر", g("--btn-tx"), g("--btn"), 4.5],
+    ["اللون الأساسي على البطاقة (الروابط)", g("--p"), g("--card"), 3], ["لون الخطأ على البطاقة", g("--err"), g("--card"), 3]];
+  el.replaceChildren();
+  pairs.forEach(function(p){
+    if(!/^#/.test(p[1]) || !/^#/.test(p[2])) return;
+    var r = T.contrast(p[1], p[2]), ok = r >= p[3];
+    el.append(h("div", { class:"chk" }, h("span", { text:p[0] }), h("b", { style:"color:" + (ok ? "var(--ok)" : "var(--err)"), text:(ok ? "✔ " : "⚠ ") + r.toFixed(1) + " : 1" })));
+  });
+  el.append(h("p", { class:"muted", text:"المطلوب 4.5 للنصوص العادية و3 للعناصر الكبيرة. التحذير ⚠ يعني أن النص قد يصعب قراءته." }));
+}
+
+function updatePresets(){
+  var box = $("presets"); box.replaceChildren();
+  Object.keys(T.PRESETS).forEach(function(id){
+    var p = T.PRESETS[id], t = T.presetTheme(id), c = t.colors;
+    var b = h("button", { class:"pbtn" + (draft.preset === id ? " on" : ""), type:"button" },
+      h("b", { text:p.name }), h("small", { text:p.desc }), h("div", { class:"sw" }, [c.primary, c.secondary, c.bg].map(function(x){ return h("i", { style:"background:" + x }); })));
+    b.onclick = function(){ draft = T.presetTheme(id); dirty = true; refresh(); renderControls(); updatePresets(); };
+    box.append(b);
+  });
+}
+
+function renderActions(){
+  var a = $("actions"); a.replaceChildren();
+  var b = function(txt, cls, fn){ var x = h("button", { class:"btn " + cls, type:"button", text:txt }); x.onclick = fn; return x; };
+  var pvb = b("معاينة على الصفحة كلها", "sec", function(){ pagePreview = !pagePreview; pvb.textContent = pagePreview ? "إيقاف المعاينة" : "معاينة على الصفحة كلها";
+    if(pagePreview) T.apply(draft); else T.apply(saved || T.BASE); });
+  a.append(pvb,
+    b("تطبيق على هذا المتصفح", "sec", function(){ T.saveCache(draft); T.apply(draft); toast("تم التطبيق على هذا المتصفح فقط. اضغط «حفظ التصميم» ليراه الجميع."); }),
+    b("حفظ التصميم", canSave ? "" : "sec", function(){
+      if(!canSave){ toast("حفظ التصميم لمدير النظام فقط", true); return; }
+      api("theme.save", { theme:draft }).then(function(j){ saved = T.normalize(j.theme); draft = T.clone(saved); dirty = false; T.saveCache(saved); T.apply(saved); pagePreview = false; refresh(); renderControls(); updatePresets(); renderActions(); toast("تم حفظ التصميم وتطبيقه على كل المنظومة"); })
+        .catch(function(e){ toast(e.message, true); }); }),
+    b("إلغاء التعديلات", "sec", function(){ draft = T.clone(saved || T.BASE); dirty = false; pagePreview = false; T.apply(saved || T.BASE); refresh(); renderControls(); updatePresets(); renderActions(); toast("تم الرجوع لآخر تصميم محفوظ"); }),
+    b("استعادة الافتراضي", "red", function(){ if(!confirm("استعادة التصميم الافتراضي (Medical Corporate)؟ لن يُحفظ إلا إذا ضغطت «حفظ التصميم».")) return;
+      draft = T.presetTheme("medical"); dirty = true; refresh(); renderControls(); updatePresets(); }));
+}
+
+window.addEventListener("beforeunload", function(e){ if(dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+Promise.all([api("me"), api("theme.get")]).then(function(r){
+  var me = r[0].user; canSave = me.role === "SUPER_ADMIN";
+  saved = r[1].theme ? T.normalize(r[1].theme) : null; draft = T.clone(saved || T.BASE);
+  if(!canSave){ var n = $("note"); n.classList.remove("hidden"); n.append(h("b", { text:"عرض فقط. " }), "تغيير مظهر المنظومة متاح لمدير النظام فقط، ويمكنك تجربة التعديلات هنا بدون حفظ."); }
+  refresh(); renderControls(); updatePresets(); renderActions();
+}).catch(function(e){ toast(e.message, true); });
+</script>
+</body>
+</html>

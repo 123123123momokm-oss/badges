@@ -1,0 +1,114 @@
+/* ui.css — shared design system for every page.
+   All colours, fonts, radii, shadows and spacing come from CSS variables (design tokens)
+   that theme.js sets from the theme saved by the admin. Nothing here is hard-coded per page. */
+
+:root{
+  --p:#0b6e8a; --pd:#084f63; --s:#2e7d9a;
+  --bg:#f3f6f8; --card:#ffffff; --tx:#17262e; --mu:#62757f; --bd:#d5dfe4;
+  --ok:#1e8449; --err:#c0392b; --warn:#b9770e;
+  --ok-soft:#e8f6ee; --err-soft:#fdecea; --warn-soft:#fdf2dc;
+  --btn:#0b6e8a; --btn-tx:#ffffff;
+  --surf2:#e4eef2; --surf2-tx:#084f63;
+  --hdr-bg:#084f63; --hdr-tx:#ffffff;
+  --glass:rgba(255,255,255,.62);
+  --r-card:16px; --r-btn:12px; --r-input:10px;
+  --shadow:0 2px 12px rgba(11,60,80,.08);
+  --font:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --fs:16px; --pad:1; --head-w:700;
+}
+
+/* ---------- base ---------- */
+body{font-family:var(--font);background:var(--bg);color:var(--tx);font-size:var(--fs)}
+h1,h2,h3{font-weight:var(--head-w)}
+.muted{color:var(--mu)}
+a{color:var(--p)}
+
+/* ---------- surfaces ---------- */
+.card{background:var(--card);color:var(--tx);border-radius:var(--r-card);box-shadow:var(--shadow);padding:calc(18px * var(--pad));margin-bottom:calc(12px * var(--pad))}
+.item,.tcard{background:var(--card);color:var(--tx);border-radius:var(--r-card);box-shadow:var(--shadow)}
+.item{padding:calc(12px * var(--pad)) calc(14px * var(--pad))}
+.stat{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:calc(14px * var(--pad))}
+.stat b{color:var(--p)}
+.stat span{color:var(--mu)}
+.wrap{padding:calc(14px * var(--pad)) calc(12px * var(--pad))}
+
+/* ---------- buttons ---------- */
+.btn{border-radius:var(--r-btn);background:var(--btn);color:var(--btn-tx);font-family:inherit}
+.btn:active{background:var(--pd)}
+.btn.sec{background:var(--surf2);color:var(--surf2-tx)}
+.btn.red{background:var(--err);color:#fff}
+.btn.green{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.55}
+
+/* ---------- inputs ---------- */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{
+  border-radius:var(--r-input);background:var(--card);color:var(--tx);border-color:var(--bd);font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--p);outline:none}
+label{color:var(--tx)}
+
+/* ---------- header, tabs ---------- */
+.hdr{background:var(--hdr-bg);color:var(--hdr-tx)}
+.hdr button,.hdr a.btn{background:rgba(255,255,255,.18);color:inherit}
+[data-header="light"] .hdr{background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd)}
+[data-header="light"] .hdr button,[data-header="light"] .hdr a.btn,
+[data-header="glass"] .hdr button,[data-header="glass"] .hdr a.btn{background:var(--surf2);color:var(--surf2-tx)}
+[data-header="glass"] .hdr{background:var(--glass);color:var(--tx);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+[data-header="gradient"] .hdr{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff}
+.hdr small{opacity:.75}
+.tab{background:var(--surf2);color:var(--surf2-tx);font-family:inherit}
+.tab.on{background:var(--card);color:var(--p)}
+
+/* ---------- chips, messages ---------- */
+.chip{background:var(--surf2);color:var(--surf2-tx)}
+.chip.ok,.chip.on,.chip.VERIFIED,.chip.APPROVED,.chip.READY_TO_PRINT,.chip.PRINTED,.chip.DELIVERED{background:var(--ok-soft);color:var(--ok)}
+.chip.warn,.chip.NEW,.chip.UNDER_REVIEW,.chip.PENDING_APPROVAL{background:var(--warn-soft);color:var(--warn)}
+.chip.RETURNED{background:var(--warn-soft);color:var(--warn)}
+.chip.REJECTED,.chip.REVOKED,.chip.off{background:var(--err-soft);color:var(--err)}
+.chip.gray{background:var(--surf2);color:var(--mu)}
+.msg.err{background:var(--err-soft);color:var(--err)}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}
+.banner{background:var(--warn-soft);color:var(--warn)}
+.help{background:var(--surf2);color:var(--surf2-tx)}
+
+/* ---------- details, tables ---------- */
+.kv,.vrow,.lay{border-color:var(--bd)}
+.kv span:first-child{color:var(--mu)}
+.bar{background:var(--surf2)}
+.barrow .t{background:var(--surf2)}
+.barrow .t i{background:var(--p)}
+.tl{border-color:var(--bd)}
+table{color:var(--tx)}
+th{background:var(--surf2);color:var(--surf2-tx)}
+td,th{border-bottom-color:var(--bd)}
+[data-table="striped"] tbody tr:nth-child(even){background:var(--surf2)}
+[data-table="grid"] td,[data-table="grid"] th{border:1px solid var(--bd)}
+
+/* ---------- component style variants ---------- */
+[data-stat="filled"] .stat{background:var(--surf2);box-shadow:none}
+[data-stat="outlined"] .stat{box-shadow:none;border:1.5px solid var(--bd)}
+[data-stat="accent"] .stat{border-right:5px solid var(--p)}
+[data-list="flat"] .item{box-shadow:none;border-radius:0;border-bottom:1px solid var(--bd);background:transparent}
+[data-card="glass"] .card,[data-card="glass"] .item,[data-card="glass"] .tcard,[data-card="glass"] .stat{
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.55)}
+[data-card="glass"] body{background:linear-gradient(135deg,var(--bg),var(--surf2)) fixed}
+
+/* ---------- layouts (admin shell) ---------- */
+[data-layout="compact"]{--pad:.72}
+[data-layout="compact"] .hdr{padding:6px 12px}
+[data-layout="compact"] .tab{padding:7px 12px}
+[data-layout="dashboard"] .tabs{gap:8px;padding:10px 12px}
+[data-layout="dashboard"] .tab{border-radius:999px;padding:9px 18px}
+[data-layout="dashboard"] .tab.on{background:var(--p);color:#fff}
+[data-layout="dashboard"] .cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media (min-width:900px){
+  [data-layout="sidebar"] .app-shell{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;min-height:100vh}
+  [data-layout="sidebar"] .app-shell>.hdr{grid-column:1/-1}
+  [data-layout="sidebar"] .app-shell>.tabs{flex-direction:column;overflow:visible;max-width:none;margin:0;padding:14px 12px;gap:6px;position:sticky;top:56px}
+  [data-layout="sidebar"] .app-shell>.tabs .tab{border-radius:var(--r-btn);text-align:right;padding:11px 14px}
+  [data-layout="sidebar"] .app-shell>.wrap{max-width:none;margin:0;width:100%}
+}
+
+/* ---------- dark mode extras (variables already flipped by theme.js) ---------- */
+[data-mode="dark"] .thumb,[data-mode="dark"] .tth{background:var(--surf2)}
+[data-mode="dark"] .cw{background:#0b1117}
+[data-mode="dark"] a.btn{color:var(--btn-tx)}

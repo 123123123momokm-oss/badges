@@ -90,6 +90,8 @@ th{background:#e4eef2;color:var(--pd);white-space:nowrap}
 .pv{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .pv .side{direction:ltr;box-shadow:0 2px 10px rgba(0,0,0,.3);line-height:0}
 </style>
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -157,6 +159,7 @@ document.getElementById("v-close").onclick = () => { document.getElementById("vi
 
 /* ---------- الدخول والإعداد ---------- */
 async function renderLogin(){
+  app.className = "";
   app.replaceChildren(h("div", { class:"wrap" }, h("p", { class:"muted", text:"جاري التحميل..." })));
   let needs = false;
   try{ needs = (await api("init")).needs_setup; }catch(e){}
@@ -198,7 +201,9 @@ function tabsFor(){
     t.push(["dash","لوحة المعلومات"], ["reqs", r === "VERIFIER" ? "التدقيق" : (r === "APPROVER" ? "الموافقة" : "الطلبات")]);
   }
   if(["SUPER_ADMIN","ASSISTANT_ADMIN","APPROVER"].includes(r)) t.push(["reports","التقارير"]);
-  if(["SUPER_ADMIN","ASSISTANT_ADMIN"].includes(r)) t.push(["studio","استوديو التصميم"], ["users","الحسابات"]);
+  if(["SUPER_ADMIN","ASSISTANT_ADMIN"].includes(r)) t.push(["studio","استوديو الباجات"]);
+  if(r === "SUPER_ADMIN") t.push(["theme","استوديو المظهر"]);
+  if(["SUPER_ADMIN","ASSISTANT_ADMIN"].includes(r)) t.push(["users","الحسابات"]);
   if(r === "PRINTER") t.push(["print","الطباعة"]);
   return t;
 }
@@ -210,12 +215,13 @@ async function renderShell(){
   const bar = h("div", { class:"tabs" });
   tabs.forEach(([k, label]) => {
     const b = h("button", { class:"tab"+(k === TAB ? " on" : ""), text:label });
-    b.onclick = () => { if(k === "studio" || k === "print"){ location.href = k + ".html"; return; } TAB = k; [...bar.children].forEach(c => c.classList.toggle("on", c === b)); openTab(); };
+    b.onclick = () => { if(k === "studio" || k === "print" || k === "theme"){ location.href = k + ".html"; return; } TAB = k; [...bar.children].forEach(c => c.classList.toggle("on", c === b)); openTab(); };
     bar.append(b);
   });
   const out = h("button", { text:"خروج" });
   out.onclick = async () => { try{ await api("logout"); }catch(e){} localOut(); };
   const acct = h("button", { text:"حسابي", onclick:() => { location.href = "account.html"; } });
+  app.className = "app-shell";
   app.replaceChildren(
     h("div", { class:"hdr" }, h("div", null, ME.full_name, h("small", { text:ROLE_AR[ME.role] })), h("div", { style:"display:flex;gap:6px" }, acct, out)),
     bar, main);
