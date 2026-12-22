@@ -63,23 +63,110 @@ input.bad,select.bad{border-color:var(--err)}
 .reqno{font-size:30px;font-weight:700;letter-spacing:2px;color:var(--pd);direction:ltr;margin:8px 0}
 .hidden{display:none!important}
 .link{background:none;border:0;color:var(--p);font:inherit;font-weight:600;cursor:pointer;padding:12px;width:100%}
+
+/* ===== الواجهة الرئيسية الجديدة (تتبع الثيم المحفوظ) ===== */
+body.is-home .wrap{max-width:1080px}
+.site-hdr{display:flex;align-items:center;gap:12px;padding:6px 2px 14px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+.site-hdr .logo{width:48px;height:48px;margin:0;flex:none}
+.site-id{display:flex;flex-direction:column;min-width:0}
+.site-id b{font-size:15px;line-height:1.35;font-weight:700}
+.site-id span{font-size:12.5px;color:var(--mu);line-height:1.4}
+.home{padding-top:8px}
+.hero{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;padding:14px 0 6px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.2px;color:var(--p);border-bottom:2px solid var(--p);padding-bottom:3px;margin-bottom:12px}
+.hero h1{font-size:clamp(23px,6.2vw,40px);line-height:1.45;margin:0 0 12px;font-weight:var(--head-w)}
+.lead{font-size:clamp(15px,3.6vw,18px);color:var(--mu);line-height:1.85;margin:0 0 20px;max-width:34em}
+.cta{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.cta .btn{margin:0;padding:15px 18px;font-size:17px;width:100%}
+.hero-visual{min-width:0}
+.showcase{position:relative;display:flex;justify-content:center;padding:14px 0 6px;perspective:1200px}
+.stage{position:relative;width:min(230px,62vw);min-height:300px}
+.bcard{border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 18px 44px rgba(0,0,0,.22);line-height:0;direction:ltr}
+.bcard.front{position:relative;z-index:2;transform:rotateY(-9deg) rotateX(3deg);animation:bfloat 6s ease-in-out infinite}
+.bcard.back{position:absolute;z-index:1;top:22px;inset-inline-start:42%;width:100%;transform:rotateY(-9deg) rotateZ(5deg) scale(.94);opacity:.92}
+.bcard canvas{display:block;max-width:100%;height:auto!important}
+@keyframes bfloat{50%{transform:rotateY(-9deg) rotateX(3deg) translateY(-7px)}}
+.bsk{width:100%;aspect-ratio:54/85.6;border-radius:12px}
+.bfall{width:100%;aspect-ratio:54/85.6;background:var(--card);border-radius:12px;display:flex;flex-direction:column;line-height:1.5;direction:rtl}
+.bfall i{display:block;height:28%;background:var(--p)}
+.bfall div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+.bfall em{display:block;width:62px;height:62px;border-radius:50%;background:var(--surf2)}
+.bfall s{display:block;height:7px;width:70%;border-radius:4px;background:var(--surf2);text-decoration:none}
+.demo-note{text-align:center;font-size:12.5px;color:var(--mu);margin:6px 0 0}
+.steps{margin-top:26px}
+.steps h2{font-size:clamp(19px,4.6vw,24px);margin:0 0 14px}
+.step-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow);padding:16px}
+.step .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--p);color:var(--btn-tx);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.step b{display:block;font-size:16px;margin-bottom:3px}
+.step span{font-size:14px;color:var(--mu);line-height:1.7}
+.prep{margin-top:18px}
+.prep h3{margin:0 0 8px;font-size:16px}
+.prep ul{margin:0;padding:0 18px 0 0;line-height:2;color:var(--mu);font-size:14.5px}
+.foot{text-align:center;color:var(--mu);font-size:12.5px;margin:22px 0 6px}
+@media (min-width:900px){
+  .hero{grid-template-columns:1.1fr .9fr;gap:40px;padding:34px 0 16px}
+  .cta{flex-direction:row;max-width:none}.cta .btn{width:auto;min-width:210px}
+  .step-grid{grid-template-columns:repeat(4,1fr)}
+  .step{flex-direction:column;padding:20px}
+  .stage{width:260px;min-height:340px}
+}
+@media (prefers-reduced-motion:reduce){.bcard.front{animation:none}.sk{animation:none}}
 </style>
 <link rel="stylesheet" href="ui.css">
 <script src="theme.js"></script>
 </head>
-<body>
+<body class="is-home">
 <noscript><div style="padding:16px;background:#fdecea;color:#c0392b;text-align:center;font:16px sans-serif">يلزم تفعيل الجافاسكربت في المتصفح لاستخدام هذه الصفحة.</div></noscript>
 <div class="wrap">
 
-<!-- الصفحة الرئيسية -->
-<section id="v-home" class="card center">
+<header class="site-hdr">
   <img id="logo" class="logo" src="logo.png" alt="شعار المستشفى">
-  <h1>مستشفى الإمام الحسن المجتبى (عليه السلام)</h1>
-  <div class="muted">وزارة الصحة العراقية</div>
-  <h2 style="margin-top:18px">منظومة إصدار الباجات التعريفية</h2>
-  <p>أهلاً بك في منظومة الباجات الإلكترونية</p>
-  <button class="btn" id="btn-start">ابدأ تسجيل بياناتك</button>
-  <button class="btn sec" id="btn-status">استعلام عن حالة طلب</button>
+  <div class="site-id"><b>مستشفى الإمام الحسن المجتبى (عليه السلام) التعليمي</b><span>دائرة صحة كربلاء المقدسة · وزارة الصحة العراقية</span></div>
+</header>
+
+<!-- الصفحة الرئيسية -->
+<section id="v-home" class="home">
+  <div class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">منظومة الباجات التعريفية</span>
+      <h1>مرحباً بكم في المنظومة الذكية لإصدار الباجات الخاصة بمستشفى الإمام الحسن المجتبى (عليه السلام)</h1>
+      <p class="lead">منظومة إلكترونية متطورة لإدارة وإصدار الباجات التعريفية لموظفي المستشفى بسهولة وأمان.</p>
+      <div class="cta">
+        <button class="btn" id="btn-start">ابدأ تسجيل بياناتك</button>
+        <button class="btn sec" id="btn-status">استعلام عن حالة طلب</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="showcase" aria-label="نموذج توضيحي للباج">
+        <div class="stage" id="stage">
+          <div class="bcard front" id="bfront"><div class="sk bsk"></div></div>
+          <div class="bcard back" id="bback"></div>
+        </div>
+      </div>
+      <p class="demo-note">نموذج توضيحي ببيانات تجريبية، وليس باجاً لموظف حقيقي</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <h2>كيف تحصل على باجك؟</h2>
+    <div class="step-grid">
+      <div class="step"><div class="n">1</div><div><b>سجّل بياناتك</b><span>املأ الاستمارة وارفع صورتك الشخصية وصورة الاستمارة الورقية.</span></div></div>
+      <div class="step"><div class="n">2</div><div><b>مراجعة الطلب</b><span>يدقق المختصون بياناتك، وإذا لزم تعديل سيصلك سبب الإرجاع للتصحيح.</span></div></div>
+      <div class="step"><div class="n">3</div><div><b>الموافقة والإصدار</b><span>بعد اعتماد الطلب يُصدَر الباج ويُطبع بالتصميم الرسمي.</span></div></div>
+      <div class="step"><div class="n">4</div><div><b>استلام الباج</b><span>استلم باجك، وتابع حالة طلبك في أي وقت برقم الطلب.</span></div></div>
+    </div>
+  </div>
+
+  <div class="card prep">
+    <h3>جهّز قبل البدء</h3>
+    <ul>
+      <li>صورة شخصية واضحة بإضاءة جيدة ووجهك ظاهر.</li>
+      <li>صورة استمارة تأييد المعلومات الوظيفية بعد توقيعها من مسؤول القسم.</li>
+      <li>رقم هاتفك، واحتفظ برقم الطلب الذي يظهر لك بعد الإرسال للمتابعة.</li>
+    </ul>
+  </div>
+  <p class="foot">تُستخدم بياناتك لإصدار الباج التعريفي، ويطّلع عليها المختصون بالتدقيق والإصدار فقط.</p>
 </section>
 
 <!-- الاستمارة -->
@@ -227,6 +314,7 @@ function err(id, msg){ const e=$(id); if(msg){ e.textContent=msg; e.classList.re
 
 /* ---------- التنقل بين الصفحات ---------- */
 function view(name){
+  document.body.classList.toggle("is-home", name === "home");
   ["v-home","v-form","v-done","v-status"].forEach(v => show(v, v === "v-"+name));
   window.scrollTo(0,0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0;
 }
@@ -633,6 +721,45 @@ $("logo").addEventListener("click", () => {
 
 loadDraft();
 loadDepts();
+
+/* ===== نموذج الباج الحقيقي في الواجهة الرئيسية (تصميم القالب الافتراضي المعتمد، ببيانات تجريبية) ===== */
+(function(){
+  function fallback(){
+    const f = document.getElementById("bfront"), b = document.getElementById("bback");
+    if(!f) return;
+    const mk = () => '<div class="bfall"><i></i><div><em></em><s></s><s style="width:50%"></s></div></div>';
+    f.innerHTML = mk(); b.innerHTML = mk();
+  }
+  function sample(){
+    const c = document.createElement("canvas"); c.width = 300; c.height = 380; const x = c.getContext("2d");
+    x.fillStyle = "#dfe7ec"; x.fillRect(0, 0, 300, 380); x.fillStyle = "#9fb2bd";
+    x.beginPath(); x.arc(150, 140, 62, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(150, 380, 118, 128, 0, Math.PI, 0); x.fill(); return c;
+  }
+  async function lib(src, alt){ try{ await loadScript(src); }catch(e){ if(alt) await loadScript(alt); else throw e; } }
+  async function run(){
+    try{
+      const r = await fetch(API + "?action=showcase"); const j = await r.json();
+      const S = j && j.showcase; if(!S) return fallback();
+      await lib("https://cdnjs.cloudflare.com/ajax/libs/konva/9.3.6/konva.min.js", "https://cdn.jsdelivr.net/npm/konva@9.3.6/konva.min.js");
+      await lib("https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js", "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js");
+      await loadScript("render.js");
+      const fl = document.createElement("link"); fl.rel = "stylesheet";
+      fl.href = "https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Tajawal:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap"; document.head.append(fl);
+      try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); }catch(e){}
+      const imgs = {};
+      await Promise.all(Object.keys(S.urls || {}).map(async k => { try{ imgs[k] = await BadgeRender.loadImage(S.urls[k]); }catch(e){} }));
+      const data = { name_ar:"اسم الموظف (نموذج)", name_en:"Employee Name (Sample)", job_title_ar:"العنوان الوظيفي", job_title_en:"Job Title", department:"القسم",
+        job_number:"0000", serial:"0000", issue_date:"00/00/0000", expiry_date:"00/00/0000", verify_url:"https://example.org", photo:sample() };
+      const width = Math.min(260, Math.round(document.getElementById("stage").clientWidth || 230)), ppm = 12;
+      const scale = width / (S.width_mm * ppm);
+      const front = document.getElementById("bfront"), back = document.getElementById("bback"); front.replaceChildren(); back.replaceChildren();
+      BadgeRender.draw({ container:front, elements:S.front, widthMm:S.width_mm, heightMm:S.height_mm, ppm, scale, imgs, data });
+      if((S.back || []).length) BadgeRender.draw({ container:back, elements:S.back, widthMm:S.width_mm, heightMm:S.height_mm, ppm, scale, imgs, data });
+      else back.remove();
+    }catch(e){ fallback(); }
+  }
+  window.addEventListener("load", () => setTimeout(run, 250));
+})();
 </script>
 </body>
 </html>

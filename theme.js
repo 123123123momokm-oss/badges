@@ -147,6 +147,6 @@ function boot(){
 }
 
 window.Theme = { BASE: BASE, PRESETS: PRESETS, FONTS: FONTS, apply: apply, normalize: normalize, presetTheme: presetTheme,
-  contrast: contrast, saveCache: saveCache, merge: merge, clone: clone, get current(){ return current; }, set current(v){ current = v; } };
+  contrast: contrast, mix: mix, saveCache: saveCache, merge: merge, clone: clone, get current(){ return current; }, set current(v){ current = v; } };
 boot();
 })();

@@ -112,3 +112,29 @@ td,th{border-bottom-color:var(--bd)}
 [data-mode="dark"] .thumb,[data-mode="dark"] .tth{background:var(--surf2)}
 [data-mode="dark"] .cw{background:#0b1117}
 [data-mode="dark"] a.btn{color:var(--btn-tx)}
+
+/* ---------- dashboard (bento grid, KPIs, charts, skeleton) ---------- */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.bento>.s12,.bento>.s8,.bento>.s6,.bento>.s4{grid-column:span 12;min-width:0}
+@media (min-width:900px){.bento>.s8{grid-column:span 8}.bento>.s6{grid-column:span 6}.bento>.s4{grid-column:span 4}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.kpi{display:flex;flex-direction:column;gap:2px;border-top:3px solid var(--bd)}
+.kpi span{font-size:13px;color:var(--mu)}
+.kpi b{font-size:26px;line-height:1.2;color:var(--tx)}
+.kpi small{font-size:12px;color:var(--mu)}
+.kpi.tone-ok{border-top-color:var(--ok)}.kpi.tone-warn{border-top-color:var(--warn)}.kpi.tone-err{border-top-color:var(--err)}
+.kpi.tone-ok b{color:var(--ok)}.kpi.tone-err b{color:var(--err)}
+.chart{width:100%;height:auto;direction:ltr;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.readout{min-height:22px;font-size:13px;margin-top:6px}
+.act{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start}
+.act.click,.act[role=button]{cursor:pointer}
+.act .ico{width:30px;height:30px;border-radius:50%;background:var(--surf2);color:var(--surf2-tx);display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.need-h{margin:12px 0 2px;font-size:14px}
+.need-h.tone-warn{color:var(--warn)}.need-h.tone-err{color:var(--err)}
+.empty{text-align:center;color:var(--mu);padding:22px 8px;font-size:14px}
+.sk{border-radius:var(--r-card);background:linear-gradient(90deg,var(--surf2),var(--card),var(--surf2));background-size:200% 100%;animation:skm 1.3s linear infinite}
+@keyframes skm{to{background-position:-200% 0}}

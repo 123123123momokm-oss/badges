@@ -16,6 +16,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>window.qrcode||document.write('<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"><\/script>')</script>
 <script src="render.js"></script>
+<script src="dash.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>window.XLSX||document.write('<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"><\/script>')</script>
 <style>
@@ -238,29 +239,16 @@ function openTab(){
 }
 
 /* ---------- لوحة المعلومات ---------- */
-async function renderDash(m){
-  m.append(h("p", { class:"muted", text:"جاري التحميل..." }));
-  let s; try{ s = await api("stats"); }catch(e){ m.replaceChildren(h("div", { class:"card", text:e.message })); return; }
-  const b = s.by_status || {}, n = (k) => b[k] || 0;
-  const approved = n("APPROVED") + n("READY_TO_PRINT") + n("PRINTED") + n("DELIVERED");
-  const passed = n("VERIFIED") + n("PENDING_APPROVAL") + approved;
-  const cards = [
-    ["الموظفون المسجلون", s.employees], ["طلبات جديدة", n("NEW")], ["قيد التدقيق", n("UNDER_REVIEW")],
-    ["معادة للتعديل", n("RETURNED")], ["اجتازت التدقيق", passed], ["بانتظار موافقة المدير", n("PENDING_APPROVAL")],
-    ["موافق عليها", approved], ["جاهزة للطباعة", n("READY_TO_PRINT")], ["مطبوعة", n("PRINTED")],
-    ["مُسلَّمة", n("DELIVERED")], ["مرفوضة", n("REJECTED")], ["إجمالي الطلبات", s.requests_total]
-  ];
-  m.replaceChildren(h("div", { class:"cards" }, cards.map(([l, v]) => h("div", { class:"stat" }, h("b", { text:v }), h("span", { text:l })))));
-  const bars = (rows) => {
-    const max = Math.max(1, ...rows.map(r => r[1]));
-    return rows.length ? rows.map(([l, v]) => h("div", { class:"barrow" }, h("div", { class:"n", text:l }),
-      h("div", { class:"t" }, h("i", { style:"width:"+(v/max*100)+"%" })), h("div", { class:"c", text:v }))) : h("p", { class:"muted", text:"لا توجد بيانات بعد." });
-  };
-  m.append(h("div", { class:"card", style:"margin-top:12px" }, h("h2", { text:"الطلبات حسب الحالة" }),
-    bars(Object.keys(b).map(k => [STATUS_AR[k] || k, b[k]]))));
-  m.append(h("div", { class:"card" }, h("h2", { text:"الطلبات حسب القسم" }),
-    bars((s.by_department || []).map(d => [d.name, d.count]))));
+function goRequest(id){
+  TAB = "reqs";
+  var label = ME.role === "VERIFIER" ? "التدقيق" : (ME.role === "APPROVER" ? "الموافقة" : "الطلبات");
+  document.querySelectorAll(".tabs .tab").forEach(function(b){ b.classList.toggle("on", b.textContent === label); });
+  openRequest(id);
 }
+function renderDash(m){
+  DashUI.render(m, { h:h, api:api, toast:toast, STATUS_AR:STATUS_AR, openRequest:goRequest });
+}
+
 
 /* ---------- قائمة الطلبات ---------- */
 const F = { q:"", status:"", department_id:"", sort:"new", offset:0 };
