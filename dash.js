@@ -193,7 +193,7 @@ function render(m, env){
     if(series.some(function(s){ return s.issued; })) bars.append(barChart(series, "issued", C.p, bucket, ro2, "باج"), ro2); else bars.append(empty());
 
     // departments
-    var dep = card("التوزيع حسب الأقسام", "الطلبات المقدّمة خلال الفترة"), deps = d.data.by_department || [];
+    var dep = card("التوزيع حسب مكان العمل", "الطلبات المقدّمة خلال الفترة"), deps = d.data.by_department || [];
     if(deps.length){ var mx = Math.max.apply(null, deps.map(function(x){ return x.n; }));
       deps.forEach(function(x){ dep.append(h("div", { class:"barrow" }, h("div", { class:"n", style:"width:120px", text:x.name }), h("div", { class:"t" }, h("i", { style:"width:" + (x.n / mx * 100) + "%" })), h("div", { class:"c", text:String(x.n) }))); }); }
     else dep.append(empty());

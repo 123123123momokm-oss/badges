@@ -187,12 +187,9 @@ body.is-home .wrap{max-width:1080px}
     <input id="job_title_ar" autocomplete="off">
     <label>التخصص / العنوان الوظيفي بالإنجليزية <span class="req">*</span></label>
     <input id="job_title_en" class="ltr" autocomplete="off">
-    <label>مكان العمل (القسم) <span class="req">*</span></label>
-    <select id="dept"><option value="">جاري التحميل...</option></select>
-    <div id="sub-wrap" class="hidden">
-      <label>الشعبة / الكادر <span class="req">*</span></label>
-      <select id="sub"></select>
-    </div>
+    <label>مكان العمل <span class="req">*</span></label>
+    <input id="dept" autocomplete="off" placeholder="اكتب مكان عملك">
+    <div class="muted" style="font-size:13px;margin-top:4px">اكتب اسم مكان عملك كما يُكتب رسمياً في المستشفى، وبنفس صيغة زملائك حتى تُجمع بياناتكم معاً.</div>
     <label>الرقم الوظيفي (إن وجد)</label>
     <input id="job_number" class="ltr" inputmode="numeric" autocomplete="off">
     <label>رقم الهاتف <span class="req">*</span></label>
@@ -297,7 +294,8 @@ body.is-home .wrap{max-width:1080px}
 "use strict";
 const API = "https://ppcglbgcaqgjmapyyxae.supabase.co/functions/v1/smooth-action";
 const $ = (id) => document.getElementById(id);
-const TEXT_FIELDS = ["name_ar","name_en","job_title_ar","job_title_en","job_number","phone","email"];
+const TEXT_FIELDS = ["name_ar","name_en","job_title_ar","job_title_en","dept","job_number","phone","email"];
+const DEPT_RE = /^[\p{L}\p{M}\p{N}\s\-\/().,،:]+$/u;
 const STATUS_AR = {
   NEW:"طلب جديد", UNDER_REVIEW:"بانتظار التدقيق", RETURNED:"معاد إليك للتعديل", VERIFIED:"اجتاز التدقيق",
   PENDING_APPROVAL:"بانتظار موافقة المدير", APPROVED:"تمت الموافقة النهائية", REJECTED:"مرفوض",
@@ -327,46 +325,17 @@ function goStep(n){
   window.scrollTo(0,0);
 }
 
-/* ---------- الأقسام ---------- */
-async function loadDepts(){
-  try{
-    const r = await fetch(API+"?action=departments");
-    const j = await r.json();
-    if(!r.ok) throw new Error();
-    st.depts = j.departments || [];
-    const sel = $("dept"); sel.innerHTML = "";
-    sel.append(new Option("اختر القسم", ""));
-    st.depts.filter(d => d.parent_id === null).sort((a,b)=>a.id-b.id)
-      .forEach(d => sel.append(new Option(d.name_ar, d.id)));
-    restoreDept();
-  }catch(e){
-    $("dept").innerHTML = "<option value=''>تعذر تحميل الأقسام – تحقق من الإنترنت</option>";
-  }
+/* ---------- مكان العمل (كتابة حرة) ---------- */
+async function loadDepts(){   // needed only to pre-fill a returned request
+  try{ const r = await fetch(API+"?action=departments"); const j = await r.json(); if(r.ok) st.depts = j.departments || []; }catch(e){}
 }
-function children(pid){ return st.depts.filter(d => d.parent_id === Number(pid)).sort((a,b)=>a.id-b.id); }
-function onDept(){
-  const kids = $("dept").value ? children($("dept").value) : [];
-  const sub = $("sub"); sub.innerHTML = "";
-  if(kids.length){ sub.append(new Option("اختر", "")); kids.forEach(k => sub.append(new Option(k.name_ar, k.id))); }
-  show("sub-wrap", kids.length > 0);
-  saveDraft();
-}
-function deptId(){
-  const d = $("dept").value; if(!d) return "";
-  return children(d).length ? $("sub").value : d;
-}
-function deptLabel(){
-  const d = st.depts.find(x => String(x.id) === $("dept").value); if(!d) return "";
-  const s = children(d.id).length ? st.depts.find(x => String(x.id) === $("sub").value) : null;
-  return s ? d.name_ar+" ← "+s.name_ar : d.name_ar;
-}
+function deptLabel(){ return val("dept"); }
 
 /* ---------- مسودة محلية للنصوص ---------- */
 function saveDraft(){
   if(editCtx) return;
   try{
     const o = {}; TEXT_FIELDS.forEach(f => o[f] = $(f).value);
-    o.dept = $("dept").value; o.sub = $("sub").value;
     localStorage.setItem("badge_draft", JSON.stringify(o));
   }catch(e){}
 }
@@ -374,11 +343,6 @@ let draft = null;
 function loadDraft(){
   try{ draft = JSON.parse(localStorage.getItem("badge_draft")||"null"); }catch(e){ draft = null; }
   if(draft) TEXT_FIELDS.forEach(f => { if(draft[f]) $(f).value = draft[f]; });
-}
-function restoreDept(){
-  if(!draft || !draft.dept) return;
-  $("dept").value = draft.dept; onDept();
-  if(draft.sub) $("sub").value = draft.sub;
 }
 
 /* ---------- الخطوة 1: التحقق ---------- */
@@ -388,8 +352,7 @@ function validate1(){
   mark("name_en", val("name_en").length >= 6 && /^[A-Za-z .'-]+$/.test(val("name_en")));
   mark("job_title_ar", val("job_title_ar").length >= 2);
   mark("job_title_en", val("job_title_en").length >= 2);
-  mark("dept", !!$("dept").value);
-  if(!$("sub-wrap").classList.contains("hidden")) mark("sub", !!$("sub").value);
+  mark("dept", val("dept").length >= 2 && val("dept").length <= 80 && DEPT_RE.test(val("dept")));
   mark("phone", /^07\d{9}$/.test(val("phone").replace(/[\s-]/g,"")));
   mark("email", !val("email") || /^\S+@\S+\.\S+$/.test(val("email")));
   if(bad.length){
@@ -594,7 +557,7 @@ async function submit(){
   fd.append("idempotency_key", st.key);
   fd.append("name_ar", val("name_ar")); fd.append("name_en", val("name_en"));
   fd.append("job_title_ar", val("job_title_ar")); fd.append("job_title_en", val("job_title_en"));
-  fd.append("department_id", deptId());
+  fd.append("department_text", val("dept"));
   fd.append("job_number", val("job_number")); fd.append("phone", val("phone").replace(/[\s-]/g,""));
   fd.append("email", val("email"));
   if(st.photo) fd.append("photo", st.photo.blob, "photo.jpg");
@@ -647,7 +610,6 @@ async function checkStatus(){
 /* ---------- تعديل طلب معاد ---------- */
 function clearForm(){
   TEXT_FIELDS.forEach(f => { $(f).value = ""; });
-  $("dept").value = ""; onDept();
   if(st.photo){ URL.revokeObjectURL(st.photo.url); st.photo = null; } if(st.photoProc){ URL.revokeObjectURL(st.photoProc.url); st.photoProc = null; }
   st.photoCanvas = null; st.useProc = false; show("photo-prev", false); show("photo-tools", false); show("ph-msg", false);
   st.forms.forEach(f => URL.revokeObjectURL(f.url)); st.forms = []; renderForms();
@@ -667,8 +629,8 @@ async function startEdit(no, id){
     $("job_number").value = e.job_number || ""; $("phone").value = e.phone || ""; $("email").value = e.email || "";
     const d = st.depts.find(x => x.id === e.department_id);
     if(d){
-      if(d.parent_id === null){ $("dept").value = String(d.id); onDept(); }
-      else{ $("dept").value = String(d.parent_id); onDept(); $("sub").value = String(d.id); }
+      const par = d.parent_id === null ? null : st.depts.find(x => x.id === d.parent_id);
+      $("dept").value = par ? par.name_ar + " - " + d.name_ar : d.name_ar;
     }
     const bn = $("edit-banner");
     bn.textContent = "طلبك " + j.request_no + " معاد للتعديل. السبب: " + (j.return_reason || "—") + ". صحّح البيانات ثم أعد الإرسال.";
@@ -689,8 +651,6 @@ $("btn-status").onclick = () => {
   view("status");
 };
 ["form-home","done-home","st-home"].forEach(i => $(i).onclick = () => { if(editCtx){ editCtx = null; clearForm(); } view("home"); });
-$("dept").onchange = onDept;
-$("sub").onchange = saveDraft;
 TEXT_FIELDS.forEach(f => $(f).addEventListener("input", saveDraft));
 $("n1").onclick = () => { if(validate1()) goStep(2); };
 $("b2").onclick = () => goStep(1);
@@ -720,7 +680,6 @@ $("logo").addEventListener("click", () => {
 });
 
 loadDraft();
-loadDepts();
 
 /* ===== نموذج الباج الحقيقي في الواجهة الرئيسية (تصميم القالب الافتراضي المعتمد، ببيانات تجريبية) ===== */
 (function(){

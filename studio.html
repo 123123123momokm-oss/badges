@@ -149,7 +149,7 @@ const FONTS = ["Cairo","Tajawal","Noto Sans Arabic"];
 const FIELDS = [
   ["name_ar","الاسم بالعربية"],["name_en","الاسم بالإنجليزية"],
   ["job_title_ar","العنوان الوظيفي بالعربية"],["job_title_en","العنوان الوظيفي بالإنجليزية"],
-  ["department","القسم / مكان العمل"],["job_number","الرقم الوظيفي"],["serial","رقم الباج التسلسلي"],
+  ["department","مكان العمل"],["job_number","الرقم الوظيفي"],["serial","رقم الباج التسلسلي"],
   ["issue_date","تاريخ الإصدار"],["expiry_date","تاريخ الانتهاء"]
 ];
 const LTR_FIELDS = ["name_en","job_title_en","job_number","serial","issue_date","expiry_date"];
@@ -566,7 +566,7 @@ async function drawThumb(box, tid){
     const ppm = 12, scale = Math.min(1, 100 / (j.width_mm * ppm)), holder = h("div", { class:"tholder" });
     box.replaceChildren(holder);
     BadgeRender.draw({ container:holder, elements:j.front, widthMm:j.width_mm, heightMm:j.height_mm, ppm, scale, imgs,
-      data:{ name_ar:"اسم الموظف", name_en:"Employee Name", job_title_ar:"العنوان الوظيفي", job_title_en:"Job Title", department:"القسم", job_number:"0000", serial:"0000", issue_date:"01/01/2026", expiry_date:"01/01/2028", verify_url:"https://example.org", photo:samplePhoto() } });
+      data:{ name_ar:"اسم الموظف", name_en:"Employee Name", job_title_ar:"العنوان الوظيفي", job_title_en:"Job Title", department:"مكان العمل", job_number:"0000", serial:"0000", issue_date:"01/01/2026", expiry_date:"01/01/2028", verify_url:"https://example.org", photo:samplePhoto() } });
   }catch(e){ box.replaceChildren(h("span", { class:"muted", text:"لا توجد معاينة" })); }
 }
 async function editTemplate(t){

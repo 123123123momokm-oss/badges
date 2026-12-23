@@ -109,7 +109,7 @@ const ROLE_AR = { SUPER_ADMIN:"مدير النظام", ASSISTANT_ADMIN:"مساع
 const STATUS_AR = { NEW:"جديد", UNDER_REVIEW:"بانتظار التدقيق", RETURNED:"معاد للتعديل", VERIFIED:"اجتاز التدقيق", PENDING_APPROVAL:"بانتظار موافقة المدير", APPROVED:"موافق عليه", REJECTED:"مرفوض", READY_TO_PRINT:"جاهز للطباعة", PRINTED:"مطبوع", DELIVERED:"مُسلَّم", EXPIRED:"منتهي", REVOKED:"ملغى" };
 const CHECKS = [
   ["name_ar","تطابق الاسم العربي"],["name_en","تطابق الاسم الإنجليزي"],["job_title","تطابق العنوان الوظيفي"],
-  ["department","تطابق القسم"],["job_number","صحة الرقم الوظيفي"],["photo_clear","وضوح الصورة الشخصية"],
+  ["department","تطابق مكان العمل"],["job_number","صحة الرقم الوظيفي"],["photo_clear","وضوح الصورة الشخصية"],
   ["signature_present","وجود توقيع مسؤول القسم"],["form_clear","وضوح الاستمارة"],["no_differences","عدم وجود اختلافات في البيانات"]
 ];
 const CHECK_AR = { MATCH:"مطابق", MISMATCH:"غير مطابق", NEEDS_REVIEW:"يحتاج مراجعة" };
@@ -260,7 +260,7 @@ function renderReqs(m){
   const st = h("select", null, h("option", { value:"", text:"كل الحالات" }),
     Object.keys(STATUS_AR).map(k => h("option", { value:k, text:STATUS_AR[k], selected: F.status === k ? "selected" : null })));
   st.onchange = () => { F.status = st.value; F.offset = 0; load(); };
-  const dp = h("select", null, h("option", { value:"", text:"كل الأقسام" }));
+  const dp = h("select", null, h("option", { value:"", text:"كل أماكن العمل" }));
   DEPTS.filter(d => d.parent_id === null).forEach(r => {
     dp.append(h("option", { value:r.id, text:r.name_ar, selected: String(F.department_id) === String(r.id) ? "selected" : null }));
     DEPTS.filter(c => c.parent_id === r.id).forEach(c =>
@@ -490,7 +490,7 @@ async function exportRequests(filters){
     j.rows.forEach(r => rows.push([r.badge_serial || "", r.request_no, r.name_ar, r.name_en, r.job_title_ar, r.job_title_en, r.department, r.job_number || "", r.phone, day(r.submitted_at), STATUS_AR[r.status] || r.status, r.badge_status || "", r.valid_to ? day(r.valid_to) : ""]));
     off += 100;
   }
-  downloadXlsx("badges-requests", ["رقم الباج", "رقم الطلب", "الاسم بالعربية", "الاسم بالإنجليزية", "العنوان الوظيفي (ع)", "العنوان الوظيفي (E)", "القسم", "الرقم الوظيفي", "الهاتف", "تاريخ التسجيل", "حالة الطلب", "حالة الباج", "ينتهي في"], rows);
+  downloadXlsx("badges-requests", ["رقم الباج", "رقم الطلب", "الاسم بالعربية", "الاسم بالإنجليزية", "العنوان الوظيفي (ع)", "العنوان الوظيفي (E)", "مكان العمل", "الرقم الوظيفي", "الهاتف", "تاريخ التسجيل", "حالة الطلب", "حالة الباج", "ينتهي في"], rows);
   toast("تم تجهيز الملف (" + rows.length + " سجل)");
 }
 function tbl(headers, rows){
@@ -512,8 +512,8 @@ async function renderReports(m){
       const r = await api("report.expiry", { days });
       let rows = r.rows; if(onlyExpired) rows = rows.filter(x => x.days_left < 0); else rows = rows.filter(x => x.days_left >= 0);
       const data = rows.map(x => [x.serial_no, x.name_ar, x.department, day(x.valid_to), x.days_left]);
-      expBox.replaceChildren(h("h3", { text:label + " (" + data.length + ")" }), data.length ? tbl(["رقم الباج", "الاسم", "القسم", "ينتهي في", "الأيام المتبقية"], data) : h("p", { class:"muted", text:"لا توجد باجات." }),
-        data.length ? h("button", { class:"btn sec sm noprint", style:"margin-top:8px", text:"تصدير Excel", onclick:() => downloadXlsx("badge-expiry", ["رقم الباج", "الاسم", "القسم", "ينتهي في", "الأيام المتبقية"], data) }) : null);
+      expBox.replaceChildren(h("h3", { text:label + " (" + data.length + ")" }), data.length ? tbl(["رقم الباج", "الاسم", "مكان العمل", "ينتهي في", "الأيام المتبقية"], data) : h("p", { class:"muted", text:"لا توجد باجات." }),
+        data.length ? h("button", { class:"btn sec sm noprint", style:"margin-top:8px", text:"تصدير Excel", onclick:() => downloadXlsx("badge-expiry", ["رقم الباج", "الاسم", "مكان العمل", "ينتهي في", "الأيام المتبقية"], data) }) : null);
     }catch(e){ expBox.replaceChildren(h("div", { class:"muted", text:e.message })); }
   }
   const eb = (t, v, days, only) => h("button", { class:"btn sec noprint", text:t + ": " + v, onclick:() => loadExpiry(t, days, only) });
@@ -525,7 +525,7 @@ async function renderReports(m){
       h("button", { class:"btn sec", text:"طباعة / حفظ PDF", onclick:() => window.print() }))),
     h("div", { class:"cards" }, cards.map(([l, v]) => h("div", { class:"stat" }, h("b", { text:v }), h("span", { text:l })))),
     h("div", { class:"card", style:"margin-top:12px" }, h("h2", { text:"انتهاء الصلاحية" }), exp),
-    h("div", { class:"card" }, h("h2", { text:"إحصائيات حسب القسم" }), tbl(["القسم", "الطلبات", "موافق عليها", "مطبوعة", "مسلّمة", "معادة", "مرفوضة"], dep)),
+    h("div", { class:"card" }, h("h2", { text:"إحصائيات حسب مكان العمل" }), tbl(["مكان العمل", "الطلبات", "موافق عليها", "مطبوعة", "مسلّمة", "معادة", "مرفوضة"], dep)),
     h("p", { class:"muted", text:"أوقات المتوسط محسوبة من تاريخ تقديم الطلب. تاريخ التقرير: " + new Date().toLocaleDateString("ar") }));
 }
 
