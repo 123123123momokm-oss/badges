@@ -20,7 +20,7 @@ window.addEventListener("error", function(e){
 <style>
 :root{--p:#0b6e8a;--pd:#084f63;--bg:#f3f6f8;--card:#fff;--tx:#17262e;--mu:#62757f;--bd:#d5dfe4;--err:#c0392b;--ok:#1e8449}
 *{box-sizing:border-box}
-html,body{margin:0;overflow-x:hidden}
+html,body{margin:0;overflow-x:hidden;overflow-x:clip}
 body{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;font-size:16px}
 .wrap{max-width:520px;margin:0 auto;padding:16px}
 .card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 14px rgba(11,60,80,.08);margin-bottom:14px}
@@ -115,6 +115,65 @@ body.is-home .wrap{max-width:1080px}
 </style>
 <link rel="stylesheet" href="ui.css">
 <script src="theme.js"></script>
+<style id="form-ui">
+/* ===== تصميم خطوات التسجيل (يتبع الثيم المحفوظ: ألوان، خطوط، استدارة) ===== */
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+body:not(.is-home) .site-hdr{padding:2px 2px 10px}
+body:not(.is-home) .site-hdr .logo{width:38px;height:38px}
+body:not(.is-home) .site-id b{font-size:14px}
+body:not(.is-home) .site-id span{display:none}
+#v-form .card{padding:16px;margin-bottom:12px;animation:cardIn .28s ease both}
+#v-form .btn{min-height:48px;padding:11px 16px;font-size:16px;margin-top:0;transition:transform .12s ease,filter .12s ease,background .2s,border-color .2s}
+#v-form .btn:active{transform:scale(.97);filter:brightness(.93)}
+#v-form .row{gap:8px}
+#v-form #s1 .btn,#v-form #s3 .btn,#v-form #s4 .btn{margin-top:10px}
+#v-form .link{font-weight:500;font-size:14px;color:var(--mu);padding:10px;margin-top:2px}
+#v-form .msg{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.6;border:1px solid transparent;animation:pop .25s ease both}
+#v-form .msg.err{border-color:var(--err)}#v-form .msg.err::before{content:"!";font-weight:800;flex:none;width:20px;height:20px;border-radius:50%;background:var(--err);color:#fff;text-align:center;line-height:20px;font-size:13px}
+#v-form .msg.ok{border-color:var(--ok)}#v-form .msg.ok::before{content:"✓";font-weight:800;flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;text-align:center;line-height:20px;font-size:12px}
+/* مؤشر التقدم */
+#v-form .prog{padding:12px 16px}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mu)}
+.prog-top b{color:var(--p);font-size:14.5px}
+#v-form .bar{height:6px;background:var(--surf2);margin:8px 0 9px}
+#v-form .bar>i{background:var(--p);border-radius:6px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.stepper{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.stepper li{flex:1;text-align:center;font-size:12px;color:var(--mu);transition:color .2s}
+.stepper li.done{color:var(--tx)}.stepper li.on{color:var(--p);font-weight:700}
+/* شاشة الصورة */
+.stage-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.stage-ico{flex:none;width:42px;height:42px;border-radius:50%;background:var(--surf2);color:var(--p);display:flex;align-items:center;justify-content:center}
+.stage-head h2{margin:0;font-size:19px;line-height:1.3}.stage-head p{margin:0}
+.photo-zone{display:flex;justify-content:center;margin:4px 0 10px}
+.photo-frame{position:relative;width:min(54vw,208px);aspect-ratio:3/4;border-radius:var(--r-card);background:var(--surf2);border:2px dashed var(--bd);overflow:hidden;display:flex;align-items:center;justify-content:center;transition:border-color .25s,box-shadow .25s}
+.photo-frame.has{border:2px solid var(--p);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.photo-frame.need{animation:shake .4s ease;border-color:var(--err)}
+.photo-empty{text-align:center;padding:12px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:6px}
+.photo-empty svg{color:var(--p)}.photo-empty b{color:var(--tx);font-size:16px}.photo-empty span{font-size:12.5px;line-height:1.6}
+.photo-frame .photo-prev{position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;border-radius:0;background:var(--surf2);animation:pop .35s ease both}
+.photo-frame .photo-prev img{width:100%;height:100%;object-fit:cover}
+.photo-busy{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:2}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
+.tips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px;padding:0}
+.tips li{font-size:12.5px;background:var(--surf2);color:var(--surf2-tx);border-radius:999px;padding:5px 11px;display:flex;gap:5px;align-items:center}
+.tips li::before{content:"✓";color:var(--ok);font-weight:800}
+.pick{display:grid;gap:8px}
+.pick .btn svg{width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
+#v-form .btn.ghost{background:transparent;color:var(--tx);border:1.5px solid var(--bd)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+#v-form .mini .btn{min-height:38px;padding:7px 12px;font-size:13.5px;width:auto;flex:1 1 auto}
+.nav{display:grid;grid-template-columns:1fr 1.7fr;gap:8px;margin-top:14px}
+#v-form .btn.idle{background:transparent;color:var(--mu);border:1.5px solid var(--bd)}
+#s2 .nav{position:sticky;bottom:0;z-index:5;background:var(--card);padding:10px 0 2px;margin-top:10px;box-shadow:0 -12px 14px -12px rgba(0,0,0,.35)}
+#v-form #ph-msg{padding:9px 12px;font-size:13px;margin-top:8px}
+#v-form .mini{margin-top:6px}
+.mbox{background:var(--card);color:var(--tx)}
+@media (max-height:700px){.photo-frame{width:min(46vw,172px)}}
+@media (prefers-reduced-motion:reduce){#v-form .card,.photo-prev,.msg,.photo-frame.need{animation:none}}
+</style>
 </head>
 <body class="is-home">
 <noscript><div style="padding:16px;background:#fdecea;color:#c0392b;text-align:center;font:16px sans-serif">يلزم تفعيل الجافاسكربت في المتصفح لاستخدام هذه الصفحة.</div></noscript>
@@ -171,9 +230,10 @@ body.is-home .wrap{max-width:1080px}
 
 <!-- الاستمارة -->
 <section id="v-form" class="hidden">
-  <div class="card">
-    <div class="steps"><b id="step-label">الخطوة 1 من 4</b><span id="step-pct">0%</span></div>
+  <div class="card prog">
+    <div class="prog-top"><b id="step-label">الخطوة 1 من 4</b><span id="step-pct">0%</span></div>
     <div class="bar"><i id="bar"></i></div>
+    <ol class="stepper" id="stepper"><li class="on">البيانات</li><li>الصورة</li><li>الاستمارة</li><li>المراجعة</li></ol>
   </div>
 
   <div id="edit-banner" class="msg err hidden" style="margin:0 0 12px"></div>
@@ -201,24 +261,39 @@ body.is-home .wrap{max-width:1080px}
   </div>
 
   <div class="card hidden" id="s2">
-    <h2>الصورة الشخصية</h2>
-    <p class="muted">صورة واضحة للوجه، بخلفية فاتحة وبدون فلاتر.</p>
+    <div class="stage-head">
+      <div class="stage-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.1a1 1 0 0 0 .8-.4l.9-1.2A1.5 1.5 0 0 1 10.5 4h3a1.5 1.5 0 0 1 1.2.6l.9 1.2a1 1 0 0 0 .8.4h1.1A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></div>
+      <div><h2>الصورة الشخصية</h2><p class="muted">المرحلة 2 من 4 · الصورة التي تظهر على باجك</p></div>
+    </div>
     <p class="muted hidden" id="photo-hint" style="color:var(--ok)">صورتك الحالية محفوظة. ارفع صورة جديدة فقط إذا طُلب منك تغييرها، وإلا اضغط «التالي».</p>
-    <div class="row">
-      <button class="btn" id="photo-cam" style="margin-top:0">التقاط صورة</button>
-      <button class="btn sec" id="photo-gal" style="margin-top:0">من الجهاز</button>
+    <div class="photo-zone">
+      <div class="photo-frame" id="photo-frame">
+        <div class="photo-empty" id="photo-empty">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.1a1 1 0 0 0 .8-.4l.9-1.2A1.5 1.5 0 0 1 10.5 4h3a1.5 1.5 0 0 1 1.2.6l.9 1.2a1 1 0 0 0 .8.4h1.1A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+          <b>أضف صورتك الشخصية</b>
+          <span>وجهك ظاهر بوضوح داخل الإطار</span>
+        </div>
+        <div id="photo-prev" class="photo-prev hidden"><img id="photo-img" alt="معاينة الصورة الشخصية"></div>
+        <div id="photo-busy" class="photo-busy hidden"><div class="spin"></div></div>
+      </div>
+    </div>
+    <ul class="tips"><li>صورة أمامية واضحة</li><li>خلفية فاتحة</li><li>بدون فلاتر</li></ul>
+    <div class="pick" id="photo-pick">
+      <button class="btn" id="photo-gal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m4 17 5-4.5 3.5 3 3-2.5L20 17"/></svg>اختيار صورة من الجهاز</button>
+      <button class="btn ghost" id="photo-cam" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.1a1 1 0 0 0 .8-.4l.9-1.2A1.5 1.5 0 0 1 10.5 4h3a1.5 1.5 0 0 1 1.2.6l.9 1.2a1 1 0 0 0 .8.4h1.1A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>التقاط بالكاميرا</button>
     </div>
     <input type="file" id="photo-in-cam" accept="image/*" capture="user" class="hidden">
     <input type="file" id="photo-in-gal" accept="image/*" class="hidden">
-    <div id="photo-prev" class="photo-prev hidden"><img id="photo-img" alt=""></div>
-    <div id="photo-tools" class="row tight hidden" style="margin-top:10px">
+    <div id="photo-tools" class="mini hidden">
+      <button class="btn ghost" id="ph-change" type="button">تغيير الصورة</button>
+      <button class="btn ghost" id="ph-del" type="button">حذف</button>
       <button class="btn sec" id="ph-recrop" type="button">قص وتعديل</button>
       <button class="btn sec" id="ph-bg" type="button">إزالة الخلفية (بيضاء)</button>
       <button class="btn sec hidden" id="ph-orig" type="button">استخدام الأصلية</button>
     </div>
     <div id="ph-msg" class="msg hidden"></div>
     <div id="e2" class="msg err hidden"></div>
-    <div class="row"><button class="btn sec" id="b2">السابق</button><button class="btn" id="n2">التالي</button></div>
+    <div class="nav"><button class="btn sec" id="b2" type="button">السابق</button><button class="btn idle" id="n2" type="button">التالي</button></div>
   </div>
 
   <div class="card hidden" id="s3">
@@ -320,7 +395,9 @@ function goStep(n){
   st.step = n;
   [1,2,3,4].forEach(i => show("s"+i, i===n));
   $("step-label").textContent = "الخطوة "+n+" من 4";
-  const pct = (n-1)*25; $("step-pct").textContent = pct+"%"; $("bar").style.width = pct+"%";
+  const pct = (n-1)*25; $("step-pct").textContent = "اكتمل "+pct+"%"; $("bar").style.width = pct+"%";
+  document.querySelectorAll("#stepper li").forEach((li,i) => { li.classList.toggle("done", i+1 < n); li.classList.toggle("on", i+1 === n); });
+  if(n===2) syncPhotoUI();
   if(n===4) renderReview();
   window.scrollTo(0,0);
 }
@@ -407,10 +484,12 @@ function drawCrop(){
 }
 async function openCrop(file){
   if(!file) return;
+  show("photo-busy", true);
   try{
     cr.src = toCanvas(await readImage(file), 1600); cr.zoom = 1; cr.ox = 0; cr.oy = 0; $("crop-zoom").value = 1;
     show("crop", true); drawCrop(); err("e2");
   }catch(e){ err("e2", "تعذر قراءة الصورة. جرّب صورة أخرى بصيغة JPG أو PNG."); }
+  finally{ show("photo-busy", false); }
 }
 function rotateSrc(cw){
   const s = cr.src, c = document.createElement("canvas"); c.width = s.height; c.height = s.width;
@@ -442,15 +521,23 @@ function pinchDist(){ const p = [...cr.pts.values()]; return Math.hypot(p[0].x -
       if(st.photoProc){ URL.revokeObjectURL(st.photoProc.url); }
       st.photo = { blob:b, url:URL.createObjectURL(b) }; st.photoCanvas = c; st.photoProc = null; st.useProc = false;
       show("crop", false); err("e2"); updatePhoto();
+      const pm = $("ph-msg"); pm.className = "msg ok"; pm.textContent = "تم اختيار الصورة. تأكد أن وجهك واضح والخلفية فاتحة قبل المتابعة.";
     }, "image/jpeg", 0.92);
   };
 })();
+function syncPhotoUI(){
+  const has = !!st.photo;
+  show("photo-empty", !has); show("photo-prev", has); show("photo-tools", has); show("photo-pick", !has);
+  $("photo-frame").classList.toggle("has", has);
+  $("n2").classList.toggle("idle", !has && !editCtx);
+}
+function shakeFrame(){ const f = $("photo-frame"); f.classList.remove("need"); void f.offsetWidth; f.classList.add("need"); setTimeout(() => f.classList.remove("need"), 700); }
 function updatePhoto(){
   const useP = st.photoProc && st.useProc;
   $("photo-img").src = useP ? st.photoProc.url : st.photo.url;
-  show("photo-prev", true); show("photo-tools", true);
   $("ph-bg").textContent = st.photoProc ? "إعادة معالجة الخلفية" : "إزالة الخلفية (بيضاء)";
   show("ph-orig", !!st.photoProc); $("ph-orig").textContent = st.useProc ? "استخدام الأصلية" : "استخدام المعالَجة";
+  syncPhotoUI();
 }
 /* إزالة الخلفية: نموذج تجزئة صغير يعمل داخل المتصفح، ولا تغيير على ملامح الوجه (الخلفية فقط تصبح بيضاء) */
 let segPromise = null;
@@ -611,7 +698,7 @@ async function checkStatus(){
 function clearForm(){
   TEXT_FIELDS.forEach(f => { $(f).value = ""; });
   if(st.photo){ URL.revokeObjectURL(st.photo.url); st.photo = null; } if(st.photoProc){ URL.revokeObjectURL(st.photoProc.url); st.photoProc = null; }
-  st.photoCanvas = null; st.useProc = false; show("photo-prev", false); show("photo-tools", false); show("ph-msg", false);
+  st.photoCanvas = null; st.useProc = false; show("ph-msg", false); syncPhotoUI();
   st.forms.forEach(f => URL.revokeObjectURL(f.url)); st.forms = []; renderForms();
   show("edit-banner", false); show("photo-hint", false); show("form-hint", false);
 }
@@ -622,7 +709,7 @@ async function startEdit(no, id){
     const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || "تعذر تحميل بيانات الطلب");
     if(!st.depts.length) await loadDepts();
-    clearForm(); draft = null; editCtx = { no, id };
+    clearForm(); draft = null; editCtx = { no, id }; syncPhotoUI();
     const e = j.employee;
     $("name_ar").value = e.name_ar || ""; $("name_en").value = e.name_en || "";
     $("job_title_ar").value = e.job_title_ar || ""; $("job_title_en").value = e.job_title_en || "";
@@ -654,13 +741,19 @@ $("btn-status").onclick = () => {
 TEXT_FIELDS.forEach(f => $(f).addEventListener("input", saveDraft));
 $("n1").onclick = () => { if(validate1()) goStep(2); };
 $("b2").onclick = () => goStep(1);
-$("n2").onclick = () => { if(!st.photo && !editCtx){ err("e2","الصورة الشخصية مطلوبة."); return; } err("e2"); goStep(3); };
+$("n2").onclick = () => { if(!st.photo && !editCtx){ err("e2","الصورة الشخصية مطلوبة. اختر صورة من الجهاز أو التقطها بالكاميرا."); shakeFrame(); return; } err("e2"); goStep(3); };
 $("b3").onclick = () => goStep(2);
 $("n3").onclick = () => { if(!st.forms.length && !editCtx){ err("e3","يجب إرفاق صورة الاستمارة الورقية."); return; } err("e3"); goStep(4); };
 $("b4").onclick = () => goStep(3);
 $("submit").onclick = submit;
 $("photo-cam").onclick = () => $("photo-in-cam").click();
 $("photo-gal").onclick = () => $("photo-in-gal").click();
+$("ph-change").onclick = () => $("photo-in-gal").click();
+$("ph-del").onclick = () => {
+  if(st.photo){ URL.revokeObjectURL(st.photo.url); } if(st.photoProc){ URL.revokeObjectURL(st.photoProc.url); }
+  st.photo = null; st.photoProc = null; st.photoCanvas = null; st.useProc = false;
+  $("photo-img").removeAttribute("src"); show("ph-msg", false); err("e2"); syncPhotoUI();
+};
 ["photo-in-cam","photo-in-gal"].forEach(i => $(i).onchange = (e) => { openCrop(e.target.files[0]); e.target.value = ""; });
 $("form-cam").onclick = () => $("form-in-cam").click();
 $("form-gal").onclick = () => $("form-in-gal").click();
