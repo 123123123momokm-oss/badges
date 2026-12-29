@@ -295,7 +295,7 @@ body.is-home .wrap{max-width:1080px}
 const API = "https://ppcglbgcaqgjmapyyxae.supabase.co/functions/v1/smooth-action";
 const $ = (id) => document.getElementById(id);
 const TEXT_FIELDS = ["name_ar","name_en","job_title_ar","job_title_en","dept","job_number","phone","email"];
-const DEPT_RE = /^[\p{L}\p{M}\p{N}\s\-\/().,،:]+$/u;
+const DEPT_RE = /^[\p{L}\p{M}\p{N}\s\-\/().,،:؛_&+'’"]+$/u;
 const STATUS_AR = {
   NEW:"طلب جديد", UNDER_REVIEW:"بانتظار التدقيق", RETURNED:"معاد إليك للتعديل", VERIFIED:"اجتاز التدقيق",
   PENDING_APPROVAL:"بانتظار موافقة المدير", APPROVED:"تمت الموافقة النهائية", REJECTED:"مرفوض",
@@ -356,7 +356,7 @@ function validate1(){
   mark("phone", /^07\d{9}$/.test(val("phone").replace(/[\s-]/g,"")));
   mark("email", !val("email") || /^\S+@\S+\.\S+$/.test(val("email")));
   if(bad.length){
-    err("e1","يرجى تصحيح الحقول المعلّمة بالأحمر. الاسم بالعربية يكتب بحروف عربية، وبالإنجليزية بحروف إنجليزية، والهاتف بصيغة 07XXXXXXXXX.");
+    err("e1","يرجى تصحيح الحقول المعلّمة بالأحمر. مكان العمل يكتبه الموظف بنفسه (حروف وأرقام). الاسم بالعربية يكتب بحروف عربية، وبالإنجليزية بحروف إنجليزية، والهاتف بصيغة 07XXXXXXXXX.");
     $(bad[0]).scrollIntoView({block:"center"}); return false;
   }
   err("e1"); return true;
@@ -707,7 +707,7 @@ loadDraft();
       try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); }catch(e){}
       const imgs = {};
       await Promise.all(Object.keys(S.urls || {}).map(async k => { try{ imgs[k] = await BadgeRender.loadImage(S.urls[k]); }catch(e){} }));
-      const data = { name_ar:"اسم الموظف (نموذج)", name_en:"Employee Name (Sample)", job_title_ar:"العنوان الوظيفي", job_title_en:"Job Title", department:"القسم",
+      const data = { name_ar:"اسم الموظف (نموذج)", name_en:"Employee Name (Sample)", job_title_ar:"العنوان الوظيفي", job_title_en:"Job Title", department:"مكان العمل",
         job_number:"0000", serial:"0000", issue_date:"00/00/0000", expiry_date:"00/00/0000", verify_url:"https://example.org", photo:sample() };
       const width = Math.min(260, Math.round(document.getElementById("stage").clientWidth || 230)), ppm = 12;
       const scale = width / (S.width_mm * ppm);
